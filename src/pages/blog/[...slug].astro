@@ -73,7 +73,7 @@ const articleLd = {
 };
 ---
 
-<PageLayout title={post.data.title} description={post.data.description} keywords={postKeywords}>
+<PageLayout title={post.data.title} description={post.data.description} keywords={postKeywords} image={`/og/blog/${post.slug}.png`}>
   <SerifFonts slot="head" />
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(articleLd)} />
   <meta slot="head" property="og:type" content="article" />
