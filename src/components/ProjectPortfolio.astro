@@ -18,12 +18,6 @@ function getProjectImage(project: (typeof projects)[number]): string {
   return "/og-image.png";
 }
 
-function getProjectImages(project: (typeof projects)[number]): string[] {
-  const images = (project.data.screenshots || []).map((image) => normalizeProjectImagePath(image));
-  if (images.length > 0) return images;
-  return [getProjectImage(project)];
-}
-
 function getProjectResults(project: (typeof projects)[number]): string[] {
   const raw = project.data.results;
   if (Array.isArray(raw)) return raw;
@@ -107,6 +101,7 @@ const linkedinUrl = SOCIALS.find((social) => social.NAME === "LinkedIn")?.HREF;
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{`Project Portfolio | ${SITE.NAME}`}</title>
     <meta name="description" content="Slide-style project portfolio for Sattiyan Selvarajah with one project per page." />
+    <link rel="canonical" href="https://sattiyans.com/portfolio" />
     <style>
       :root { color-scheme: dark; }
       * { box-sizing: border-box; }
@@ -728,7 +723,7 @@ const linkedinUrl = SOCIALS.find((social) => social.NAME === "LinkedIn")?.HREF;
               </div>
             </article>
           </section>
-        )})}
+        );})}
 
         <section class="slide-shell">
           <article class="slide contact-slide">

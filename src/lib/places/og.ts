@@ -316,3 +316,70 @@ export async function renderPlaceOg(place: PlaceOg, origin: string): Promise<Uin
 
   return new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();
 }
+
+export type PostOg = { title: string; description: string; date: Date };
+
+// Card for blog posts: same dark style and fonts as the Places card, without the map.
+export async function renderPostOg(post: PostOg, origin: string): Promise<Uint8Array> {
+  const fonts = await load(origin);
+  const titleSize = post.title.length > 70 ? 54 : post.title.length > 45 ? 62 : 72;
+  const flat = post.description.replace(/\s+/g, " ").trim();
+  const description = flat.length > 140 ? `${flat.slice(0, 140).replace(/\s+\S*$/, "").replace(/[,.;:!?-]+$/, "")}…` : flat;
+  const date = post.date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+  const tree = h(
+    "div",
+    {
+      style: {
+        width: 1200,
+        height: 630,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: 72,
+        background: "#0a0a0a",
+        backgroundImage: "radial-gradient(circle at 85% 15%, rgba(251,191,36,0.14), transparent 45%)",
+        color: "#fff",
+        fontFamily: "Inter",
+      },
+    },
+    h("div", { style: { display: "flex", fontSize: 26, color: "rgba(255,255,255,0.55)" } }, `Blog  ·  ${date}`),
+    h(
+      "div",
+      { style: { display: "flex", flexDirection: "column", gap: 26 } },
+      h(
+        "div",
+        { style: { display: "flex", fontSize: titleSize, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.08, maxWidth: 1056 } },
+        post.title,
+      ),
+      h("div", { style: { display: "flex", fontSize: 28, lineHeight: 1.4, color: "rgba(255,255,255,0.6)", maxWidth: 1056 } }, description),
+    ),
+    h(
+      "div",
+      {
+        style: {
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          fontSize: 22,
+          color: "rgba(255,255,255,0.45)",
+          borderTop: "1px solid rgba(255,255,255,0.12)",
+          paddingTop: 26,
+        },
+      },
+      h("div", { style: { display: "flex", alignItems: "center", gap: 12, color: "#fff", fontWeight: 600 } }, mark(36), "Sattiyan Selvarajah"),
+      h("div", { style: { display: "flex" } }, "sattiyans.com/blog"),
+    ),
+  );
+
+  const { default: satori } = await loadSatori();
+  const svg = await satori(tree as unknown as Parameters<typeof satori>[0], {
+    width: 1200,
+    height: 630,
+    fonts: [
+      { name: "Inter", data: fonts.regular, weight: 400, style: "normal" },
+      { name: "Inter", data: fonts.semibold, weight: 600, style: "normal" },
+    ],
+  });
+  return new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();
+}

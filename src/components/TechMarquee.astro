@@ -29,7 +29,7 @@ const loop = [...techs, ...techs];
     <div class="tm-track">
       {loop.map((tech, i) => (
         <div class="tm-item" title={tech.name} aria-hidden={i >= techs.length ? "true" : "false"}>
-          <img src={`/tech/${tech.file}`} alt={tech.name} loading="lazy" width="28" height="28" />
+          <img src={`/tech/${tech.file}`} alt="" loading="lazy" width="28" height="28" />
           <span>{tech.name}</span>
         </div>
       ))}

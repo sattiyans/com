@@ -104,7 +104,7 @@ const visibleRecommendations = limit ? recommendations.slice(0, limit) : recomme
       class="flex gap-4 overflow-x-auto scrollbar-hide pb-4"
       style="scroll-behavior: smooth;"
     >
-      {visibleRecommendations.map((rec, index) => (
+      {visibleRecommendations.map((rec) => (
         <div class="flex-shrink-0 w-80 border border-black/15 dark:border-white/20 rounded-lg p-6 hover:bg-black/5 dark:hover:bg-white/5 transition-colors duration-300">
           <div class="flex flex-col gap-2 mb-4">
             <div>
@@ -156,10 +156,10 @@ const visibleRecommendations = limit ? recommendations.slice(0, limit) : recomme
 </style>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const scrollContainer = document.getElementById('recommendations-scroll');
-    const leftArrow = document.getElementById('rec-arrow-left');
-    const rightArrow = document.getElementById('rec-arrow-right');
+  document.addEventListener("DOMContentLoaded", () => {
+    const scrollContainer = document.getElementById("recommendations-scroll");
+    const leftArrow = document.getElementById("rec-arrow-left");
+    const rightArrow = document.getElementById("rec-arrow-right");
     
     if (!scrollContainer || !leftArrow || !rightArrow) return;
     
@@ -172,40 +172,40 @@ const visibleRecommendations = limit ? recommendations.slice(0, limit) : recomme
       
       // Show/hide left arrow
       if (scrollLeft > 0) {
-        leftArrow.classList.add('show');
+        leftArrow.classList.add("show");
       } else {
-        leftArrow.classList.remove('show');
+        leftArrow.classList.remove("show");
       }
       
       // Show/hide right arrow
       if (scrollLeft < scrollWidth - clientWidth - 1) {
-        rightArrow.classList.add('show');
+        rightArrow.classList.add("show");
       } else {
-        rightArrow.classList.remove('show');
+        rightArrow.classList.remove("show");
       }
     }
     
     // Scroll left
-    leftArrow.addEventListener('click', () => {
+    leftArrow.addEventListener("click", () => {
       scrollContainer.scrollBy({
         left: -cardWidth,
-        behavior: 'smooth'
+        behavior: "smooth"
       });
     });
     
     // Scroll right
-    rightArrow.addEventListener('click', () => {
+    rightArrow.addEventListener("click", () => {
       scrollContainer.scrollBy({
         left: cardWidth,
-        behavior: 'smooth'
+        behavior: "smooth"
       });
     });
     
     // Update arrows on scroll
-    scrollContainer.addEventListener('scroll', updateArrows);
+    scrollContainer.addEventListener("scroll", updateArrows);
     
     // Update arrows on resize
-    window.addEventListener('resize', updateArrows);
+    window.addEventListener("resize", updateArrows);
     
     // Initial check
     updateArrows();

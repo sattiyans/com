@@ -11,7 +11,7 @@ export const SITE: Site = {
 export const HOME: Metadata = {
   TITLE: "Sattiyan Selvarajah | Software Developer Malaysia",
   DESCRIPTION:
-    "Sattiyan Selvarajah is a software developer at G6 Labs Asia and founder of Dotkod Solutions. Hire a Malaysia-based engineer for SaaS platforms, Laravel, Node.js, GenAI automation, and production architecture.",
+    "Sattiyan Selvarajah is a Technology Lead at G6 Labs Asia and founder of Dotkod Solutions, building SaaS platforms and GenAI automation in Malaysia.",
   KEYWORDS:
     "sattiyan selvarajah, software developer malaysia, saas developer malaysia, laravel developer malaysia, hire full stack developer malaysia, genai automation, g6 labs, dotkod solutions",
 };
@@ -27,7 +27,7 @@ export const BLOG: Metadata = {
 export const WORK: Metadata = {
   TITLE: "Work Experience | Software Developer",
   DESCRIPTION:
-    "Career timeline of Sattiyan Selvarajah: software developer at G6 Labs Asia, founder of Dotkod Solutions, and prior roles in SaaS, fintech, and product engineering in Malaysia.",
+    "Career timeline of Sattiyan Selvarajah: Technology Lead at G6 Labs Asia, founder of Dotkod Solutions, and prior roles in SaaS, fintech, and product engineering in Malaysia.",
   KEYWORDS:
     "sattiyan selvarajah work experience, software developer g6 labs, software developer malaysia cv, saas engineer career",
 };

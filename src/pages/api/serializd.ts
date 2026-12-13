@@ -1,4 +1,4 @@
-import type { APIRoute } from 'astro';
+import type { APIRoute } from "astro";
 
 export const prerender = false;
 
@@ -10,7 +10,7 @@ type LatestEpisode = {
   url?: string;
 };
 
-const USERNAME = 'sattiyans';
+const USERNAME = "sattiyans";
 const DIARY_URL = `https://www.serializd.com/user/${USERNAME}/diary`;
 
 export const GET: APIRoute = async () => {
@@ -19,27 +19,27 @@ export const GET: APIRoute = async () => {
 
     return new Response(JSON.stringify({
       success: Boolean(latestEpisode),
-      source: latestEpisode ? 'scrape' : 'fallback',
+      source: latestEpisode ? "scrape" : "fallback",
       latestEpisode
     }), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=1800'
+        "Content-Type": "application/json",
+        "Cache-Control": "public, max-age=1800"
       }
     });
   } catch (error) {
-    console.error('Error in Serializd API:', error);
+    console.error("Error in Serializd API:", error);
 
     return new Response(JSON.stringify({
       success: false,
-      source: 'error',
+      source: "error",
       latestEpisode: null
     }), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=300'
+        "Content-Type": "application/json",
+        "Cache-Control": "public, max-age=300"
       }
     });
   }
@@ -49,8 +49,8 @@ async function getLatestEpisodeFromDiary(): Promise<LatestEpisode | null> {
   try {
     const response = await fetch(DIARY_URL, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; PortfolioBot/1.0)',
-        'Accept': 'text/html,application/xhtml+xml'
+        "User-Agent": "Mozilla/5.0 (compatible; PortfolioBot/1.0)",
+        "Accept": "text/html,application/xhtml+xml"
       }
     });
 
@@ -61,7 +61,7 @@ async function getLatestEpisodeFromDiary(): Promise<LatestEpisode | null> {
     const html = await response.text();
     return parseLatestEpisodeFromHtml(html);
   } catch (error) {
-    console.error('Failed to fetch Serializd diary:', error);
+    console.error("Failed to fetch Serializd diary:", error);
     return null;
   }
 }
@@ -91,7 +91,7 @@ function parseLatestEpisodeFromHtml(html: string): LatestEpisode | null {
     titleContext.match(/title="([^"]+)"/i) ||
     titleContext.match(/aria-label="([^"]+)"/i);
 
-  const showTitle = titleMatch?.[1]?.trim() || 'Latest episode';
+  const showTitle = titleMatch?.[1]?.trim() || "Latest episode";
 
   return {
     showTitle,

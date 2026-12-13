@@ -37,43 +37,43 @@
 <script>
   // Theme toggle functionality
   function initThemeToggle() {
-    const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement | null;
+    const themeToggle = document.getElementById("theme-toggle") as HTMLButtonElement | null;
     const html = document.documentElement;
 
     if (!themeToggle) {
-      console.error('Theme toggle button not found');
+      console.error("Theme toggle button not found");
       return;
     }
 
     // Get saved theme preference or default to 'light'
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    const savedTheme = localStorage.getItem("theme") || "light";
     
     // Apply saved theme
-    if (savedTheme === 'dark') {
-      html.classList.add('dark');
+    if (savedTheme === "dark") {
+      html.classList.add("dark");
     } else {
-      html.classList.remove('dark');
+      html.classList.remove("dark");
     }
 
     // Toggle theme on button click
-    themeToggle.addEventListener('click', () => {
-      const isDark = html.classList.contains('dark');
+    themeToggle.addEventListener("click", () => {
+      const isDark = html.classList.contains("dark");
       
       if (isDark) {
         // Switch to light mode
-        html.classList.remove('dark');
-        localStorage.setItem('theme', 'light');
+        html.classList.remove("dark");
+        localStorage.setItem("theme", "light");
       } else {
         // Switch to dark mode
-        html.classList.add('dark');
-        localStorage.setItem('theme', 'dark');
+        html.classList.add("dark");
+        localStorage.setItem("theme", "dark");
       }
     });
   }
 
   // Initialize when DOM is loaded
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initThemeToggle);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initThemeToggle);
   } else {
     initThemeToggle();
   }

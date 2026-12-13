@@ -131,8 +131,8 @@ const reliefs = [
         let reliefTotal = 0;
         document.querySelectorAll("[data-relief]").forEach((row) => {
           const id = row.dataset.relief;
-          const toggle = row.querySelector('.relief-toggle[data-id="' + id + '"]');
-          const amount = row.querySelector('.relief-amount[data-id="' + id + '"]');
+          const toggle = row.querySelector(".relief-toggle[data-id=\"" + id + "\"]");
+          const amount = row.querySelector(".relief-amount[data-id=\"" + id + "\"]");
           const cap = Number(row.dataset.cap);
           amount.disabled = !toggle.checked;
           if (toggle.checked) {

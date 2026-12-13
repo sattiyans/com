@@ -102,8 +102,8 @@
 </style>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const skillsScroll = document.getElementById('skills-scroll');
+  document.addEventListener("DOMContentLoaded", () => {
+    const skillsScroll = document.getElementById("skills-scroll");
     if (!skillsScroll) return;
     
     let scrollPosition = 0;
@@ -137,7 +137,7 @@
     }
     
     // Pause auto-scroll on hover
-    skillsScroll.addEventListener('mouseenter', () => {
+    skillsScroll.addEventListener("mouseenter", () => {
       isScrolling = false;
       if (animationFrameId) {
         cancelAnimationFrame(animationFrameId);
@@ -145,14 +145,14 @@
     });
     
     // Resume auto-scroll on mouse leave
-    skillsScroll.addEventListener('mouseleave', () => {
+    skillsScroll.addEventListener("mouseleave", () => {
       isScrolling = true;
       autoScroll();
     });
     
     // Pause on touch/scroll interaction
     let userInteracting = false;
-    skillsScroll.addEventListener('touchstart', () => {
+    skillsScroll.addEventListener("touchstart", () => {
       userInteracting = true;
       isScrolling = false;
       if (animationFrameId) {
@@ -160,13 +160,13 @@
       }
     });
     
-    skillsScroll.addEventListener('scroll', () => {
+    skillsScroll.addEventListener("scroll", () => {
       if (userInteracting) {
         scrollPosition = skillsScroll.scrollLeft;
       }
     });
     
-    skillsScroll.addEventListener('touchend', () => {
+    skillsScroll.addEventListener("touchend", () => {
       setTimeout(() => {
         userInteracting = false;
         isScrolling = true;

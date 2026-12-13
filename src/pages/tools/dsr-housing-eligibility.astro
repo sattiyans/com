@@ -98,7 +98,7 @@ const field =
       }
 
       function mode() {
-        const checked = document.querySelector('input[name="mode"]:checked');
+        const checked = document.querySelector("input[name=\"mode\"]:checked");
         return checked ? checked.value : "manual";
       }
 
@@ -138,7 +138,7 @@ const field =
           "Not a bank decision. Maybank / CIMB / Public Bank policies differ; use this for planning conversations only.";
       }
 
-      document.querySelectorAll('input[name="mode"]').forEach((el) => el.addEventListener("change", syncMode));
+      document.querySelectorAll("input[name=\"mode\"]").forEach((el) => el.addEventListener("change", syncMode));
       ["income", "commit", "instalment", "loan", "rate", "years"].forEach((id) => {
         document.getElementById(id).addEventListener("input", recalc);
       });

@@ -113,11 +113,11 @@ export async function getWatchedData(): Promise<WatchedItem[]> {
     // Try to fetch real data from Letterboxd API with cache busting
     const cacheBuster = `?t=${Date.now()}&r=${Math.random()}`;
     const response = await fetch(`/api/letterboxd${cacheBuster}`, {
-      method: 'GET',
-      cache: 'no-store',
+      method: "GET",
+      cache: "no-store",
       headers: {
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache'
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache"
       }
     });
     
@@ -139,13 +139,13 @@ export async function getWatchedData(): Promise<WatchedItem[]> {
     }
     
     // Fallback to mock data if API fails
-    console.warn('Using mock data - API unavailable');
+    console.warn("Using mock data - API unavailable");
     return mockWatchedData.sort((a, b) => 
       b.watchedDate.getTime() - a.watchedDate.getTime()
     );
     
   } catch (error) {
-    console.error('Error fetching watched data:', error);
+    console.error("Error fetching watched data:", error);
     
     // Fallback to mock data
     return mockWatchedData.sort((a, b) => 
@@ -156,8 +156,8 @@ export async function getWatchedData(): Promise<WatchedItem[]> {
 
 export function getWatchedStats(data: WatchedItem[]) {
   const totalWatched = data.length;
-  const filmsWatched = data.filter(item => item.type === 'film').length;
-  const seriesWatched = data.filter(item => item.type === 'series').length;
+  const filmsWatched = data.filter(item => item.type === "film").length;
+  const seriesWatched = data.filter(item => item.type === "series").length;
   const averageRating = data
     .filter(item => item.rating)
     .reduce((acc, item) => acc + (item.rating || 0), 0) / 

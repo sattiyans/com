@@ -1,57 +1,80 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { TOOLS } from "../data/tools";
+import { listPlaces } from "@lib/places/db";
+
+// Rendered on request so place pages added after a deploy show up.
+export const prerender = false;
+
+const SITE = "https://sattiyans.com";
+
+type Entry = { loc: string; changefreq: string; priority: string; lastmod?: string };
 
 export const GET: APIRoute = async () => {
-  const now = new Date().toISOString();
-
-  const staticUrls: { loc: string; changefreq: string; priority: string; lastmod?: string }[] = [
-    { loc: "https://sattiyans.com/", changefreq: "weekly", priority: "1.0" },
-    { loc: "https://sattiyans.com/hire", changefreq: "monthly", priority: "0.9" },
-    { loc: "https://sattiyans.com/work", changefreq: "monthly", priority: "0.8" },
-    { loc: "https://sattiyans.com/projects", changefreq: "monthly", priority: "0.8" },
-    { loc: "https://sattiyans.com/blog", changefreq: "weekly", priority: "0.75" },
-    { loc: "https://sattiyans.com/tools", changefreq: "weekly", priority: "0.95" },
-    { loc: "https://sattiyans.com/cv", changefreq: "monthly", priority: "0.7" },
-    { loc: "https://sattiyans.com/uses", changefreq: "monthly", priority: "0.4" },
-    { loc: "https://sattiyans.com/places", changefreq: "weekly", priority: "0.5" },
-    { loc: "https://sattiyans.com/ask", changefreq: "monthly", priority: "0.5" },
+  // No lastmod for static pages: a build timestamp tells search engines nothing.
+  const staticUrls: Entry[] = [
+    { loc: `${SITE}/`, changefreq: "weekly", priority: "1.0" },
+    { loc: `${SITE}/hire`, changefreq: "monthly", priority: "0.9" },
+    { loc: `${SITE}/work`, changefreq: "monthly", priority: "0.8" },
+    { loc: `${SITE}/projects`, changefreq: "monthly", priority: "0.8" },
+    { loc: `${SITE}/portfolio`, changefreq: "monthly", priority: "0.6" },
+    { loc: `${SITE}/blog`, changefreq: "weekly", priority: "0.75" },
+    { loc: `${SITE}/tools`, changefreq: "weekly", priority: "0.95" },
+    { loc: `${SITE}/cv`, changefreq: "monthly", priority: "0.7" },
+    { loc: `${SITE}/bio`, changefreq: "monthly", priority: "0.5" },
+    { loc: `${SITE}/uses`, changefreq: "monthly", priority: "0.4" },
+    { loc: `${SITE}/places`, changefreq: "weekly", priority: "0.5" },
+    { loc: `${SITE}/ask`, changefreq: "monthly", priority: "0.5" },
   ];
 
-  const toolUrls = TOOLS.map((tool) => ({
-    loc: `https://sattiyans.com${tool.href}`,
+  const toolUrls: Entry[] = TOOLS.map((tool) => ({
+    loc: `${SITE}${tool.href}`,
     changefreq: "monthly",
     priority: "0.9",
   }));
 
   const blogPosts = (await getCollection("blog")).filter((p) => !p.data.draft);
-  const blogUrls = blogPosts.map((post) => ({
-    loc: `https://sattiyans.com/blog/${post.slug}`,
+  const blogUrls: Entry[] = blogPosts.map((post) => ({
+    loc: `${SITE}/blog/${post.slug}`,
     changefreq: "monthly",
     priority: "0.7",
     lastmod: post.data.date.toISOString(),
   }));
 
   const projects = (await getCollection("projects")).filter((p) => !p.data.draft);
-  const projectUrls = projects.map((project) => ({
-    loc: `https://sattiyans.com/projects/${project.slug}`,
+  const projectUrls: Entry[] = projects.map((project) => ({
+    loc: `${SITE}/projects/${project.slug}`,
     changefreq: "monthly",
     priority: "0.75",
     lastmod: project.data.date.toISOString(),
   }));
 
-  const urls = [...staticUrls, ...toolUrls, ...blogUrls, ...projectUrls];
+  // Places live in the database; if it can't be reached, still serve the rest.
+  let placeUrls: Entry[] = [];
+  try {
+    placeUrls = (await listPlaces())
+      .filter((place) => place.visit_count > 0)
+      .map((place) => ({
+        loc: `${SITE}/places/${place.slug}`,
+        changefreq: "monthly",
+        priority: "0.4",
+        lastmod: place.last_visit ? new Date(place.last_visit).toISOString() : undefined,
+      }));
+  } catch (error) {
+    console.error("[sitemap] places skipped:", error);
+  }
+
+  const urls = [...staticUrls, ...toolUrls, ...blogUrls, ...projectUrls, ...placeUrls];
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls
   .map(
     (u) => `  <url>
-    <loc>${u.loc}</loc>
-    <lastmod>${"lastmod" in u && u.lastmod ? u.lastmod : now}</lastmod>
+    <loc>${u.loc}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ""}
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
-  </url>`
+  </url>`,
   )
   .join("\n")}
 </urlset>`;
@@ -59,7 +82,7 @@ ${urls
   return new Response(body, {
     headers: {
       "Content-Type": "application/xml",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
     },
   });
 };

@@ -41,7 +41,7 @@ const slides = [
         <source srcset="/photo.webp" type="image/webp" />
         <img
           src="/photo.jpg"
-          alt=""
+          alt="Sattiyan Selvarajah"
           width="64"
           height="64"
           class="h-16 w-16 rounded-full object-cover border-2 border-black/10 dark:border-white/15"
@@ -231,10 +231,12 @@ const slides = [
     transition: opacity 0.35s ease, transform 0.35s ease;
   }
 
+  /* The next line waits for the previous one to fade out, so the two never overlap. */
   #freelance-lead-modal .flm-slide.is-active {
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
+    transition-delay: 0.3s;
   }
 
   /* 24×24 hit target; visual pill via ::after (Lighthouse target-size) */
@@ -316,7 +318,10 @@ const slides = [
 <script>
   const STORAGE_KEY = "flm-dismissed-at";
   const COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
-  const DELAY_MS = 1500;
+  // Open only once the visitor has shown interest: scrolled half the page, or 30 s on it.
+  // Opening on load covered the hero and counts as an intrusive interstitial on mobile.
+  const SCROLL_RATIO = 0.5;
+  const TIME_MS = 30000;
   const SLIDE_MS = 3200;
 
   function shouldShow() {
@@ -339,15 +344,15 @@ const slides = [
     }
   }
 
-  function initSlider(dialog) {
+  function initSlider(dialog: HTMLDialogElement) {
     const noop = { start() {}, stop() {} };
-    const slides = Array.from(dialog.querySelectorAll("[data-flm-slide]"));
+    const slides = Array.from(dialog.querySelectorAll<HTMLElement>("[data-flm-slide]"));
     const dotsWrap = dialog.querySelector("[data-flm-dots]");
     if (slides.length < 2) return noop;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let index = 0;
-    let timer;
+    let timer: number | undefined;
 
     if (dotsWrap) {
       dotsWrap.innerHTML = "";
@@ -361,9 +366,9 @@ const slides = [
       });
     }
 
-    const dots = () => Array.from(dialog.querySelectorAll(".flm-dot"));
+    const dots = () => Array.from(dialog.querySelectorAll<HTMLElement>(".flm-dot"));
 
-    function go(next, manual = false) {
+    function go(next: number, manual = false) {
       const currentDots = dots();
       slides[index]?.classList.remove("is-active");
       slides[index]?.setAttribute("aria-hidden", "true");
@@ -395,7 +400,7 @@ const slides = [
   }
 
   function init() {
-    const dialog = document.getElementById("freelance-lead-modal");
+    const dialog = document.getElementById("freelance-lead-modal") as HTMLDialogElement | null;
     if (!dialog || !shouldShow()) return;
 
     const panel = dialog.querySelector(".flm-panel");
@@ -423,10 +428,16 @@ const slides = [
     });
 
     dialog.addEventListener("click", (e) => {
-      if (panel && !panel.contains(e.target)) close();
+      if (panel && !panel.contains(e.target as Node)) close();
     });
 
-    window.setTimeout(() => {
+    let opened = false;
+    let timer: number | undefined;
+    const open = () => {
+      if (opened) return;
+      opened = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
       if (!shouldShow() || dialog.open) return;
       try {
         dialog.showModal();
@@ -437,7 +448,13 @@ const slides = [
       } catch {
         /* ignore */
       }
-    }, DELAY_MS);
+    };
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max > 0 && window.scrollY / max >= SCROLL_RATIO) open();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    timer = window.setTimeout(open, TIME_MS);
   }
 
   if (document.readyState === "loading") {

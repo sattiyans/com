@@ -28,10 +28,10 @@ const { pins, class: className } = Astro.props;
     type Pin = { name: string; slug: string; lat: number; lng: number; rating: number | null; visits: number };
 
     const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-    const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+    const ATTRIBUTION = "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>";
 
     const escape = (s: string) =>
-      s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+      s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]!);
 
     document.querySelectorAll<HTMLDivElement>(".places-map").forEach((el) => {
       const pins: Pin[] = JSON.parse(el.dataset.pins || "[]");
@@ -43,7 +43,7 @@ const { pins, class: className } = Astro.props;
 
       const icon = L.divIcon({
         className: "",
-        html: '<span class="block size-3.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-black shadow"></span>',
+        html: "<span class=\"block size-3.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-black shadow\"></span>",
         iconSize: [14, 14],
         iconAnchor: [7, 7],
         popupAnchor: [0, -8],

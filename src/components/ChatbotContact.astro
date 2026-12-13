@@ -142,26 +142,36 @@ import "../styles/chatbot.css";
 
 
 <script>
+  // Chat text comes from visitors and the AI model, so escape it before adding our own markup.
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   class SimpleChatbot {
     constructor() {
-      this.input = document.getElementById('chatbot-input');
-      this.mobileInput = document.getElementById('chatbot-mobile-input');
-      this.responseArea = document.getElementById('chatbot-response');
-      this.responseText = this.responseArea?.querySelector('.chatbot-response-text');
-      this.closeBtn = document.getElementById('chatbot-close-btn');
-      this.responseAreaMobile = document.getElementById('chatbot-response-mobile');
-      this.responseTextMobile = this.responseAreaMobile?.querySelector('.chatbot-response-text-mobile');
-      this.closeBtnMobile = document.getElementById('chatbot-close-btn-mobile');
-      this.mobileCollapsed = document.querySelector('.chatbot-mobile-collapsed');
-      this.mobileExpanded = document.querySelector('.chatbot-mobile-expanded');
+      this.input = document.getElementById("chatbot-input");
+      this.mobileInput = document.getElementById("chatbot-mobile-input");
+      this.responseArea = document.getElementById("chatbot-response");
+      this.responseText = this.responseArea?.querySelector(".chatbot-response-text");
+      this.closeBtn = document.getElementById("chatbot-close-btn");
+      this.responseAreaMobile = document.getElementById("chatbot-response-mobile");
+      this.responseTextMobile = this.responseAreaMobile?.querySelector(".chatbot-response-text-mobile");
+      this.closeBtnMobile = document.getElementById("chatbot-close-btn-mobile");
+      this.mobileCollapsed = document.querySelector(".chatbot-mobile-collapsed");
+      this.mobileExpanded = document.querySelector(".chatbot-mobile-expanded");
       this.isMobileExpanded = false;
       this.autoCloseTimer = null;
       
       this.conversationHistory = [];
       this.isLoading = false;
       this.contactFlow = null; // { type: 'contact'|'service', step: 'name'|'email'|'message'|'project', data: {}, whatsapp?: string }
-      this.suggestionsContainer = document.getElementById('chatbot-suggestions');
-      this.suggestionsContainerMobile = document.getElementById('chatbot-suggestions-mobile');
+      this.suggestionsContainer = document.getElementById("chatbot-suggestions");
+      this.suggestionsContainerMobile = document.getElementById("chatbot-suggestions-mobile");
       this.suggestionTimeout = null;
       this.lastTopic = null;
       
@@ -200,23 +210,23 @@ import "../styles/chatbot.css";
     }
     
     init() {
-      if (this.responseArea) this.responseArea.style.overflowX = 'hidden';
-      if (this.responseAreaMobile) this.responseAreaMobile.style.overflowX = 'hidden';
+      if (this.responseArea) this.responseArea.style.overflowX = "hidden";
+      if (this.responseAreaMobile) this.responseAreaMobile.style.overflowX = "hidden";
 
       // Desktop input
-      this.input.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey && !this.isLoading) {
+      this.input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !this.isLoading) {
           e.preventDefault();
           this.handleSend();
         }
       });
       
-      this.input.addEventListener('focus', () => {
+      this.input.addEventListener("focus", () => {
         this.addFocusEffects();
         // Don't show suggestions if in contact/service flow
         if (this.contactFlow) {
           if (this.suggestionsContainer) {
-            this.suggestionsContainer.classList.add('hidden');
+            this.suggestionsContainer.classList.add("hidden");
           }
           return;
         }
@@ -229,16 +239,16 @@ import "../styles/chatbot.css";
         }
       });
       
-      this.input.addEventListener('blur', () => {
+      this.input.addEventListener("blur", () => {
         this.removeFocusEffects();
       });
       
-      this.input.addEventListener('input', (e) => {
+      this.input.addEventListener("input", (e) => {
         this.handleInputChange();
         // Don't show suggestions if in contact/service flow
         if (this.contactFlow) {
           if (this.suggestionsContainer) {
-            this.suggestionsContainer.classList.add('hidden');
+            this.suggestionsContainer.classList.add("hidden");
           }
           return;
         }
@@ -248,34 +258,34 @@ import "../styles/chatbot.css";
         } else {
           // Hide if less than 2 characters
           if (this.suggestionsContainer) {
-            this.suggestionsContainer.classList.add('hidden');
+            this.suggestionsContainer.classList.add("hidden");
           }
         }
       });
       
-      this.input.addEventListener('blur', () => {
+      this.input.addEventListener("blur", () => {
         // Delay hiding suggestions to allow clicking on them
         setTimeout(() => {
           if (this.suggestionsContainer) {
-            this.suggestionsContainer.classList.add('hidden');
+            this.suggestionsContainer.classList.add("hidden");
           }
         }, 200);
       });
       
       // Mobile input
-      this.mobileInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey && !this.isLoading) {
+      this.mobileInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !this.isLoading) {
           e.preventDefault();
           this.handleMobileSend();
         }
       });
       
-      this.mobileInput.addEventListener('focus', () => {
+      this.mobileInput.addEventListener("focus", () => {
         this.addFocusEffects();
         // Don't show suggestions if in contact/service flow
         if (this.contactFlow) {
           if (this.suggestionsContainerMobile) {
-            this.suggestionsContainerMobile.classList.add('hidden');
+            this.suggestionsContainerMobile.classList.add("hidden");
           }
           return;
         }
@@ -288,16 +298,16 @@ import "../styles/chatbot.css";
         }
       });
       
-      this.mobileInput.addEventListener('blur', () => {
+      this.mobileInput.addEventListener("blur", () => {
         this.removeFocusEffects();
       });
       
-      this.mobileInput.addEventListener('input', (e) => {
+      this.mobileInput.addEventListener("input", (e) => {
         this.handleMobileInputChange();
         // Don't show suggestions if in contact/service flow
         if (this.contactFlow) {
           if (this.suggestionsContainerMobile) {
-            this.suggestionsContainerMobile.classList.add('hidden');
+            this.suggestionsContainerMobile.classList.add("hidden");
           }
           return;
         }
@@ -307,56 +317,56 @@ import "../styles/chatbot.css";
         } else {
           // Hide if less than 2 characters
           if (this.suggestionsContainerMobile) {
-            this.suggestionsContainerMobile.classList.add('hidden');
+            this.suggestionsContainerMobile.classList.add("hidden");
           }
         }
       });
       
-      this.mobileInput.addEventListener('blur', () => {
+      this.mobileInput.addEventListener("blur", () => {
         // Delay hiding suggestions to allow clicking on them
         setTimeout(() => {
           if (this.suggestionsContainerMobile) {
-            this.suggestionsContainerMobile.classList.add('hidden');
+            this.suggestionsContainerMobile.classList.add("hidden");
           }
         }, 200);
       });
       
       // Desktop send icon click handler
-      const sendIcon = document.querySelector('.send-icon');
+      const sendIcon = document.querySelector(".send-icon");
       if (sendIcon) {
-        sendIcon.addEventListener('click', () => {
+        sendIcon.addEventListener("click", () => {
           if (!this.isLoading && this.input.value.trim()) {
             this.handleSend();
           }
         });
-        sendIcon.style.cursor = 'pointer';
+        sendIcon.style.cursor = "pointer";
       }
       
       // Mobile send icon click handler
-      const sendIconMobile = document.querySelector('.send-icon-mobile');
+      const sendIconMobile = document.querySelector(".send-icon-mobile");
       if (sendIconMobile) {
-        sendIconMobile.addEventListener('click', () => {
+        sendIconMobile.addEventListener("click", () => {
           if (!this.isLoading && this.mobileInput.value.trim()) {
             this.handleMobileSend();
           }
         });
-        sendIconMobile.style.cursor = 'pointer';
+        sendIconMobile.style.cursor = "pointer";
       }
       
       // Mobile collapsed click handler
-      this.mobileCollapsed.addEventListener('click', () => {
+      this.mobileCollapsed.addEventListener("click", () => {
         this.toggleMobileExpanded();
       });
       
       // Close button handlers
       if (this.closeBtn) {
-        this.closeBtn.addEventListener('click', () => {
+        this.closeBtn.addEventListener("click", () => {
           this.hideResponseArea();
         });
       }
       
       if (this.closeBtnMobile) {
-        this.closeBtnMobile.addEventListener('click', () => {
+        this.closeBtnMobile.addEventListener("click", () => {
           this.hideResponseAreaMobile();
         });
       }
@@ -365,9 +375,9 @@ import "../styles/chatbot.css";
     }
 
     ensureRuntimeScrollbarStyles() {
-      if (document.getElementById('floating-carousel-scrollbar-fix')) return;
-      const style = document.createElement('style');
-      style.id = 'floating-carousel-scrollbar-fix';
+      if (document.getElementById("floating-carousel-scrollbar-fix")) return;
+      const style = document.createElement("style");
+      style.id = "floating-carousel-scrollbar-fix";
       style.textContent = `
         .floating-projects-carousel {
           scrollbar-width: none !important;
@@ -385,45 +395,45 @@ import "../styles/chatbot.css";
     }
     
     addFocusEffects() {
-      const container = document.querySelector('.chatbot-container');
+      const container = document.querySelector(".chatbot-container");
       if (container) {
-        container.classList.add('focused');
+        container.classList.add("focused");
       }
     }
     
     removeFocusEffects() {
-      const container = document.querySelector('.chatbot-container');
+      const container = document.querySelector(".chatbot-container");
       if (container) {
-        container.classList.remove('focused');
+        container.classList.remove("focused");
       }
     }
     
     handleInputChange() {
-      const sendIcon = document.querySelector('.send-icon');
+      const sendIcon = document.querySelector(".send-icon");
       if (this.input.value.trim() && !this.isLoading) {
         if (sendIcon) {
-          sendIcon.style.opacity = '1';
-          sendIcon.style.transform = 'translateX(0)';
+          sendIcon.style.opacity = "1";
+          sendIcon.style.transform = "translateX(0)";
         }
       } else {
         if (sendIcon) {
-          sendIcon.style.opacity = '0';
-          sendIcon.style.transform = 'translateX(10px)';
+          sendIcon.style.opacity = "0";
+          sendIcon.style.transform = "translateX(10px)";
         }
       }
     }
     
     handleMobileInputChange() {
-      const sendIcon = document.querySelector('.send-icon-mobile');
+      const sendIcon = document.querySelector(".send-icon-mobile");
       if (this.mobileInput.value.trim() && !this.isLoading) {
         if (sendIcon) {
-          sendIcon.style.opacity = '1';
-          sendIcon.style.transform = 'translateX(0)';
+          sendIcon.style.opacity = "1";
+          sendIcon.style.transform = "translateX(0)";
         }
       } else {
         if (sendIcon) {
-          sendIcon.style.opacity = '0';
-          sendIcon.style.transform = 'translateX(10px)';
+          sendIcon.style.opacity = "0";
+          sendIcon.style.transform = "translateX(10px)";
         }
       }
     }
@@ -431,9 +441,9 @@ import "../styles/chatbot.css";
     toggleMobileExpanded() {
       if (!this.isMobileExpanded) {
         // Show expanded state
-        this.mobileCollapsed.style.display = 'none';
-        this.mobileExpanded.classList.remove('hidden');
-        this.mobileExpanded.classList.add('expanded');
+        this.mobileCollapsed.style.display = "none";
+        this.mobileExpanded.classList.remove("hidden");
+        this.mobileExpanded.classList.add("expanded");
         this.isMobileExpanded = true;
         
         // Focus the input after animation
@@ -442,10 +452,10 @@ import "../styles/chatbot.css";
         }, 300);
       } else {
         // Hide expanded state
-        this.mobileExpanded.classList.remove('expanded');
+        this.mobileExpanded.classList.remove("expanded");
         setTimeout(() => {
-          this.mobileExpanded.classList.add('hidden');
-          this.mobileCollapsed.style.removeProperty('display');
+          this.mobileExpanded.classList.add("hidden");
+          this.mobileCollapsed.style.removeProperty("display");
           this.isMobileExpanded = false;
         }, 300);
       }
@@ -457,12 +467,12 @@ import "../styles/chatbot.css";
       
       // Hide suggestions
       if (this.suggestionsContainerMobile) {
-        this.suggestionsContainerMobile.classList.add('hidden');
+        this.suggestionsContainerMobile.classList.add("hidden");
       }
       
       // Clear input immediately
       const userMessage = message;
-      this.mobileInput.value = '';
+      this.mobileInput.value = "";
       this.handleMobileInputChange();
       
       // Check if we're in a contact/service flow
@@ -478,7 +488,7 @@ import "../styles/chatbot.css";
       
       // Add to conversation history
       this.conversationHistory.push({
-        role: 'user',
+        role: "user",
         content: userMessage
       });
       
@@ -498,11 +508,11 @@ import "../styles/chatbot.css";
         const bodyString = JSON.stringify(requestBody);
         
         // Use fetch directly
-        const response = await fetch('/api/chatbot', {
-          method: 'POST',
+        const response = await fetch("/api/chatbot", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'text/plain, application/json'
+            "Content-Type": "application/json",
+            "Accept": "text/plain, application/json"
           },
           body: bodyString
         });
@@ -513,46 +523,46 @@ import "../styles/chatbot.css";
           try {
             errorData = JSON.parse(errorText);
           } catch (e) {
-            errorData = { error: 'Unknown error', details: errorText };
+            errorData = { error: "Unknown error", details: errorText };
           }
           throw new Error(errorData.error || errorData.details || `HTTP ${response.status}`);
         }
         
-        const contentType = response.headers.get('content-type') || '';
-        if (contentType.includes('application/json')) {
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
           const elapsed = Date.now() - thinkingStart;
           if (elapsed < minThinkingMs) {
             await this.sleep(minThinkingMs - elapsed);
           }
           const responseText = await response.text();
           const data = JSON.parse(responseText);
-          const aiMessage = data.message || 'Sorry, I could not generate a response.';
+          const aiMessage = data.message || "Sorry, I could not generate a response.";
 
-          if (data.actionType === 'projects_showcase' && Array.isArray(data.projects)) {
+          if (data.actionType === "projects_showcase" && Array.isArray(data.projects)) {
             this.hideTypingIndicator();
             this.renderProjectsShowcase(aiMessage, data.projects);
             this.conversationHistory.push({
-              role: 'assistant',
-              content: `${aiMessage}\n${data.projects.map((p) => `- ${p.title}`).join('\n')}`
+              role: "assistant",
+              content: `${aiMessage}\n${data.projects.map((p) => `- ${p.title}`).join("\n")}`
             });
-          } else if (data.action === 'contact' || data.actionType === 'contact_form') {
+          } else if (data.action === "contact" || data.actionType === "contact_form") {
             this.startContactFlow();
-          } else if (data.action === 'service' || data.actionType === 'service_inquiry') {
+          } else if (data.action === "service" || data.actionType === "service_inquiry") {
             this.startServiceFlow(data.whatsapp);
           } else {
             this.showBotResponse(aiMessage);
             this.conversationHistory.push({
-              role: 'assistant',
+              role: "assistant",
               content: aiMessage
             });
           }
         } else {
           const reader = response.body?.getReader();
           const decoder = new TextDecoder();
-          let aiMessage = '';
+          let aiMessage = "";
           let firstChunkShown = false;
           if (!reader) {
-            throw new Error('Streaming response not available');
+            throw new Error("Streaming response not available");
           }
 
           while (true) {
@@ -575,7 +585,7 @@ import "../styles/chatbot.css";
 
           aiMessage += decoder.decode();
           if (!aiMessage.trim()) {
-            aiMessage = 'Sorry, I could not generate a response.';
+            aiMessage = "Sorry, I could not generate a response.";
           }
           if (!firstChunkShown) {
             const elapsed = Date.now() - thinkingStart;
@@ -588,14 +598,14 @@ import "../styles/chatbot.css";
           this.startAutoCloseTimer();
           this.hideTypingIndicator();
           this.conversationHistory.push({
-            role: 'assistant',
+            role: "assistant",
             content: aiMessage
           });
         }
         
       } catch (error) {
-        console.error('Chatbot error:', error);
-        const errorMessage = error.message || 'Sorry, there was an error. Please try again.';
+        console.error("Chatbot error:", error);
+        const errorMessage = error.message || "Sorry, there was an error. Please try again.";
         this.showBotResponse(`❌ ${errorMessage}`);
       } finally {
         this.hideTypingIndicator();
@@ -614,13 +624,13 @@ import "../styles/chatbot.css";
     showTypingIndicator() {
       this.isLoading = true;
       this.input.disabled = true;
-      this.input.value = 'Thinking...';
-      this.input.style.color = '#6b7280';
+      this.input.value = "Thinking...";
+      this.input.style.color = "#6b7280";
       
       if (this.mobileInput) {
         this.mobileInput.disabled = true;
-        this.mobileInput.value = 'Thinking...';
-        this.mobileInput.style.color = '#6b7280';
+        this.mobileInput.value = "Thinking...";
+        this.mobileInput.style.color = "#6b7280";
       }
     }
     
@@ -628,20 +638,20 @@ import "../styles/chatbot.css";
       if (unlock) {
         this.isLoading = false;
         this.input.disabled = false;
-        this.input.value = '';
-        this.input.style.color = '';
+        this.input.value = "";
+        this.input.style.color = "";
         
         if (this.mobileInput) {
           this.mobileInput.disabled = false;
-          this.mobileInput.value = '';
-          this.mobileInput.style.color = '';
+          this.mobileInput.value = "";
+          this.mobileInput.style.color = "";
         }
       } else {
-        this.input.value = '';
-        this.input.style.color = '';
+        this.input.value = "";
+        this.input.style.color = "";
         if (this.mobileInput) {
-          this.mobileInput.value = '';
-          this.mobileInput.style.color = '';
+          this.mobileInput.value = "";
+          this.mobileInput.style.color = "";
         }
       }
     }
@@ -651,8 +661,8 @@ import "../styles/chatbot.css";
     }
 
     formatBotResponse(text) {
-      let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      formattedText = formattedText.replace(/\n/g, '<br>');
+      let formattedText = escapeHtml(text).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      formattedText = formattedText.replace(/\n/g, "<br>");
       const whatsappButtonHTML = `<a href="https://dotkod.com/text" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #25D366; color: white; border-radius: 0.5rem; text-decoration: none; font-size: 0.875rem; font-weight: 500; margin-top: 0.75rem; margin-bottom: 0.5rem;"><svg style="width: 1.25rem; height: 1.25rem;" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Join Waitlist on WhatsApp</a>`;
       return formattedText.replace(/dotkod\.com\/text[^\n]*/g, whatsappButtonHTML);
     }
@@ -687,14 +697,14 @@ import "../styles/chatbot.css";
 
     renderProjectsShowcase(introText, projects) {
       const cards = (projects || []).map((project) => {
-        const tech = (project.techStack || []).slice(0, 3).join(' • ');
-        const role = project.role ? `<div style="font-size:0.73rem;color:#9ca3af;margin-top:0.25rem;">${project.role}</div>` : '';
-        const desc = project.description ? `<p style="font-size:0.8rem;line-height:1.45;color:#d1d5db;margin:0.45rem 0 0 0;white-space:normal;word-break:break-word;overflow-wrap:anywhere;">${project.description}</p>` : '';
-        const techLine = tech ? `<div style="font-size:0.72rem;color:#60a5fa;margin-top:0.5rem;">${tech}</div>` : '';
-        const href = project.url || '#';
+        const tech = (project.techStack || []).slice(0, 3).join(" • ");
+        const role = project.role ? `<div style="font-size:0.73rem;color:#9ca3af;margin-top:0.25rem;">${project.role}</div>` : "";
+        const desc = project.description ? `<p style="font-size:0.8rem;line-height:1.45;color:#d1d5db;margin:0.45rem 0 0 0;white-space:normal;word-break:break-word;overflow-wrap:anywhere;">${project.description}</p>` : "";
+        const techLine = tech ? `<div style="font-size:0.72rem;color:#60a5fa;margin-top:0.5rem;">${tech}</div>` : "";
+        const href = project.url || "#";
         return `
           <a href="${href}" style="display:flex;gap:0.75rem;background:#0f0f0f;border:1px solid rgba(255,255,255,0.08);border-radius:0.75rem;padding:0.75rem;text-decoration:none;color:inherit;">
-            <img src="${project.image || '/og-image.png'}" alt="${project.title}" style="width:64px;height:64px;object-fit:cover;border-radius:0.5rem;flex-shrink:0;" />
+            <img src="${project.image || "/og-image.png"}" alt="${project.title}" style="width:64px;height:64px;object-fit:cover;border-radius:0.5rem;flex-shrink:0;" />
             <div style="flex:1;min-width:0;max-width:100%;overflow:hidden;">
               <div style="font-size:0.9rem;font-weight:600;color:#fff;">${project.title}</div>
               ${role}
@@ -703,7 +713,7 @@ import "../styles/chatbot.css";
             </div>
           </a>
         `;
-      }).join('');
+      }).join("");
 
       const html = `
         <p style="margin:0 0 0.6rem 0;">${introText || "Here are Sattiyan's latest projects:"}</p>
@@ -722,47 +732,47 @@ import "../styles/chatbot.css";
       
       // Get the last user message and bot response to determine context
       const lastUserMessage = this.conversationHistory
-        .filter(msg => msg.role === 'user')
-        .slice(-1)[0]?.content?.toLowerCase() || '';
+        .filter(msg => msg.role === "user")
+        .slice(-1)[0]?.content?.toLowerCase() || "";
       
       const lastBotResponse = this.conversationHistory
-        .filter(msg => msg.role === 'assistant')
-        .slice(-1)[0]?.content?.toLowerCase() || '';
+        .filter(msg => msg.role === "assistant")
+        .slice(-1)[0]?.content?.toLowerCase() || "";
       
       // Detect topic from user message or bot response
-      let detectedTopic = 'default';
+      let detectedTopic = "default";
       
       // Check user message first
-      if (lastUserMessage.includes('film') || lastUserMessage.includes('movie') || lastUserMessage.includes('watched') || lastUserMessage.includes('letterboxd')) {
-        detectedTopic = 'films';
-      } else if (lastUserMessage.includes('project') || lastUserMessage.includes('built') || lastUserMessage.includes('developed')) {
-        detectedTopic = 'projects';
-      } else if (lastUserMessage.includes('tool') && (lastUserMessage.includes('develop') || lastUserMessage.includes('built') || lastUserMessage.includes('create'))) {
-        detectedTopic = 'tools';
-      } else if (lastUserMessage.includes('work') || lastUserMessage.includes('experience') || lastUserMessage.includes('job') || lastUserMessage.includes('company')) {
-        detectedTopic = 'work';
-      } else if (lastUserMessage.includes('skill') || lastUserMessage.includes('technology') || lastUserMessage.includes('tech stack')) {
-        detectedTopic = 'skills';
-      } else if (lastUserMessage.includes('blog') || lastUserMessage.includes('post') || lastUserMessage.includes('article')) {
-        detectedTopic = 'blog';
-      } else if (lastUserMessage.includes('contact') || lastUserMessage.includes('get in touch') || lastUserMessage.includes('reach')) {
-        detectedTopic = 'contact';
-      } else if (lastUserMessage.includes('hire') || lastUserMessage.includes('service') || lastUserMessage.includes('collaborate')) {
-        detectedTopic = 'service';
+      if (lastUserMessage.includes("film") || lastUserMessage.includes("movie") || lastUserMessage.includes("watched") || lastUserMessage.includes("letterboxd")) {
+        detectedTopic = "films";
+      } else if (lastUserMessage.includes("project") || lastUserMessage.includes("built") || lastUserMessage.includes("developed")) {
+        detectedTopic = "projects";
+      } else if (lastUserMessage.includes("tool") && (lastUserMessage.includes("develop") || lastUserMessage.includes("built") || lastUserMessage.includes("create"))) {
+        detectedTopic = "tools";
+      } else if (lastUserMessage.includes("work") || lastUserMessage.includes("experience") || lastUserMessage.includes("job") || lastUserMessage.includes("company")) {
+        detectedTopic = "work";
+      } else if (lastUserMessage.includes("skill") || lastUserMessage.includes("technology") || lastUserMessage.includes("tech stack")) {
+        detectedTopic = "skills";
+      } else if (lastUserMessage.includes("blog") || lastUserMessage.includes("post") || lastUserMessage.includes("article")) {
+        detectedTopic = "blog";
+      } else if (lastUserMessage.includes("contact") || lastUserMessage.includes("get in touch") || lastUserMessage.includes("reach")) {
+        detectedTopic = "contact";
+      } else if (lastUserMessage.includes("hire") || lastUserMessage.includes("service") || lastUserMessage.includes("collaborate")) {
+        detectedTopic = "service";
       } else {
         // Check bot response for context clues
-        if (lastBotResponse.includes('film') || lastBotResponse.includes('movie') || lastBotResponse.includes('watched')) {
-          detectedTopic = 'films';
-        } else if (lastBotResponse.includes('project')) {
-          detectedTopic = 'projects';
-        } else if (lastBotResponse.includes('tool') && lastBotResponse.includes('develop')) {
-          detectedTopic = 'tools';
-        } else if (lastBotResponse.includes('work') || lastBotResponse.includes('experience')) {
-          detectedTopic = 'work';
-        } else if (lastBotResponse.includes('skill')) {
-          detectedTopic = 'skills';
-        } else if (lastBotResponse.includes('blog')) {
-          detectedTopic = 'blog';
+        if (lastBotResponse.includes("film") || lastBotResponse.includes("movie") || lastBotResponse.includes("watched")) {
+          detectedTopic = "films";
+        } else if (lastBotResponse.includes("project")) {
+          detectedTopic = "projects";
+        } else if (lastBotResponse.includes("tool") && lastBotResponse.includes("develop")) {
+          detectedTopic = "tools";
+        } else if (lastBotResponse.includes("work") || lastBotResponse.includes("experience")) {
+          detectedTopic = "work";
+        } else if (lastBotResponse.includes("skill")) {
+          detectedTopic = "skills";
+        } else if (lastBotResponse.includes("blog")) {
+          detectedTopic = "blog";
         }
       }
       
@@ -778,11 +788,11 @@ import "../styles/chatbot.css";
       if (!container) return;
       // Don't show suggestions if in contact/service flow
       if (this.contactFlow) {
-        container.classList.add('hidden');
+        container.classList.add("hidden");
         return;
       }
-      this.renderSuggestions(this.suggestions, container, '');
-      container.classList.remove('hidden');
+      this.renderSuggestions(this.suggestions, container, "");
+      container.classList.remove("hidden");
     }
     
     handleSuggestions(inputValue, container) {
@@ -790,7 +800,7 @@ import "../styles/chatbot.css";
       
       // Don't show suggestions if in contact/service flow
       if (this.contactFlow) {
-        container.classList.add('hidden');
+        container.classList.add("hidden");
         return;
       }
       
@@ -801,7 +811,7 @@ import "../styles/chatbot.css";
       
       // Require at least 2 characters before showing suggestions
       if (!inputValue || inputValue.trim().length < 2) {
-        container.classList.add('hidden');
+        container.classList.add("hidden");
         return;
       }
       
@@ -810,37 +820,37 @@ import "../styles/chatbot.css";
       // Filter suggestions based on input
       const filtered = this.suggestions.filter(s => 
         s.toLowerCase().includes(value) || 
-        value.includes('want') || 
-        value.includes('contact') || 
-        value.includes('hire') ||
-        value.includes('project') ||
-        value.includes('skill') ||
-        value.includes('tool')
+        value.includes("want") || 
+        value.includes("contact") || 
+        value.includes("hire") ||
+        value.includes("project") ||
+        value.includes("skill") ||
+        value.includes("tool")
       );
       
       // Show suggestions if we have matches or if user typed trigger words
-      if (filtered.length > 0 || value.includes('want to') || value.includes('i want')) {
+      if (filtered.length > 0 || value.includes("want to") || value.includes("i want")) {
         this.renderSuggestions(filtered.length > 0 ? filtered : this.suggestions, container, inputValue);
-        container.classList.remove('hidden');
+        container.classList.remove("hidden");
       } else {
-        container.classList.add('hidden');
+        container.classList.add("hidden");
       }
     }
     
-    renderSuggestions(suggestions, container, currentValue) {
-      container.innerHTML = '';
+    renderSuggestions(suggestions, container, _currentValue) {
+      container.innerHTML = "";
       
       suggestions.slice(0, 5).forEach(suggestion => {
-        const item = document.createElement('button');
-        item.type = 'button';
-        item.className = 'luna-suggestion-item';
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "luna-suggestion-item";
         item.textContent = suggestion;
-        item.addEventListener('click', () => {
-          const input = container.id === 'chatbot-suggestions' ? this.input : this.mobileInput;
+        item.addEventListener("click", () => {
+          const input = container.id === "chatbot-suggestions" ? this.input : this.mobileInput;
           input.value = suggestion;
           input.focus();
-          container.classList.add('hidden');
-          if (container.id === 'chatbot-suggestions') {
+          container.classList.add("hidden");
+          if (container.id === "chatbot-suggestions") {
             this.handleSend();
           } else {
             this.handleMobileSend();
@@ -852,16 +862,16 @@ import "../styles/chatbot.css";
     
     startContactFlow() {
       this.contactFlow = {
-        type: 'contact',
-        step: 'name',
+        type: "contact",
+        step: "name",
         data: {}
       };
       // Hide suggestions when starting contact flow
       if (this.suggestionsContainer) {
-        this.suggestionsContainer.classList.add('hidden');
+        this.suggestionsContainer.classList.add("hidden");
       }
       if (this.suggestionsContainerMobile) {
-        this.suggestionsContainerMobile.classList.add('hidden');
+        this.suggestionsContainerMobile.classList.add("hidden");
       }
       this.updatePlaceholder(this.flowPlaceholders.name);
       this.showBotResponse("Great! I'd be happy to help you get in touch with Sattiyan. What's your name?");
@@ -869,24 +879,24 @@ import "../styles/chatbot.css";
     
     startServiceFlow(whatsapp) {
       this.contactFlow = {
-        type: 'service',
-        step: 'name',
+        type: "service",
+        step: "name",
         data: {},
         whatsapp: whatsapp
       };
       
       // Hide suggestions when starting service flow
       if (this.suggestionsContainer) {
-        this.suggestionsContainer.classList.add('hidden');
+        this.suggestionsContainer.classList.add("hidden");
       }
       if (this.suggestionsContainerMobile) {
-        this.suggestionsContainerMobile.classList.add('hidden');
+        this.suggestionsContainerMobile.classList.add("hidden");
       }
       
       this.updatePlaceholder(this.flowPlaceholders.name);
       this.hideTypingIndicator();
       
-      const whatsappLink = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}`;
+      const whatsappLink = `https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`;
       const messageHTML = `<p style="margin-bottom: 0.75rem;">Great! Sattiyan would love to hear about your project. You can reach him directly on WhatsApp.</p><a href="${whatsappLink}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #25D366; color: white; border-radius: 0.5rem; text-decoration: none; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.75rem;"><svg style="width: 1.25rem; height: 1.25rem;" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Contact on WhatsApp</a><p style="font-size: 0.875rem; margin-top: 0.75rem;">Or I can help collect your details. What's your name?</p>`;
       
       if (this.responseText) {
@@ -914,13 +924,13 @@ import "../styles/chatbot.css";
       
       const flow = this.contactFlow;
       
-      if (flow.step === 'name') {
+      if (flow.step === "name") {
         flow.data.name = message;
-        flow.step = 'email';
+        flow.step = "email";
         this.updatePlaceholder(this.flowPlaceholders.email);
         this.showBotResponse(`Nice to meet you, ${message}! What's your email address?`);
         return true;
-      } else if (flow.step === 'email') {
+      } else if (flow.step === "email") {
         // Basic email validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(message)) {
@@ -928,23 +938,23 @@ import "../styles/chatbot.css";
           return true;
         }
         flow.data.email = message;
-        if (flow.type === 'contact') {
-          flow.step = 'message';
+        if (flow.type === "contact") {
+          flow.step = "message";
           this.updatePlaceholder(this.flowPlaceholders.message);
           this.showBotResponse("Perfect! What would you like to tell Sattiyan?");
         } else {
-          flow.step = 'project';
+          flow.step = "project";
           this.updatePlaceholder(this.flowPlaceholders.project);
           this.showBotResponse("Great! Can you tell me a bit about your project?");
         }
         return true;
-      } else if (flow.step === 'message') {
+      } else if (flow.step === "message") {
         flow.data.message = message;
         this.contactFlow = null;
         this.updatePlaceholder(this.contextPlaceholders.default);
         this.submitContact(flow.data);
         return true;
-      } else if (flow.step === 'project') {
+      } else if (flow.step === "project") {
         flow.data.project = message;
         this.contactFlow = null;
         this.updatePlaceholder(this.contextPlaceholders.default);
@@ -958,20 +968,13 @@ import "../styles/chatbot.css";
     async submitContact(data) {
       try {
         const formData = new FormData();
-        formData.append('name', data.name || '');
-        formData.append('email', data.email || '');
-        formData.append('message', data.message || '');
-        formData.append('subject', 'Contact from Chatbot');
+        formData.append("name", data.name || "");
+        formData.append("email", data.email || "");
+        formData.append("message", data.message || "");
+        formData.append("subject", "Contact from Chatbot");
         
-        // Debug: Log FormData contents
-        console.log('Submitting contact form with:', {
-          name: data.name,
-          email: data.email,
-          message: data.message
-        });
-        
-        const response = await fetch('/api/contact', {
-          method: 'POST',
+        const response = await fetch("/api/contact", {
+          method: "POST",
           body: formData
           // Don't set Content-Type header - browser will set it automatically with boundary for FormData
         });
@@ -979,33 +982,26 @@ import "../styles/chatbot.css";
         const result = await response.json();
         
         if (result.success) {
-          this.showBotResponse('✅ Thank you! Your message has been sent. Sattiyan will get back to you soon.');
+          this.showBotResponse("✅ Thank you! Your message has been sent. Sattiyan will get back to you soon.");
         } else {
-          this.showBotResponse('❌ Sorry, there was an error sending your message. Please try again or email directly at hey@sattiyans.com');
+          this.showBotResponse("❌ Sorry, there was an error sending your message. Please try again or email directly at hey@sattiyans.com");
         }
       } catch (error) {
-        console.error('Contact submission error:', error);
-        this.showBotResponse('❌ Sorry, there was an error. Please try again or email directly at hey@sattiyans.com');
+        console.error("Contact submission error:", error);
+        this.showBotResponse("❌ Sorry, there was an error. Please try again or email directly at hey@sattiyans.com");
       }
     }
     
     async submitService(data, whatsapp) {
       try {
         const formData = new FormData();
-        formData.append('name', data.name || '');
-        formData.append('email', data.email || '');
-        formData.append('message', `Service Inquiry:\n\n${data.project || ''}`);
-        formData.append('subject', 'Service Inquiry from Chatbot');
+        formData.append("name", data.name || "");
+        formData.append("email", data.email || "");
+        formData.append("message", `Service Inquiry:\n\n${data.project || ""}`);
+        formData.append("subject", "Service Inquiry from Chatbot");
         
-        // Debug: Log FormData contents
-        console.log('Submitting service inquiry with:', {
-          name: data.name,
-          email: data.email,
-          project: data.project
-        });
-        
-        const response = await fetch('/api/contact', {
-          method: 'POST',
+        const response = await fetch("/api/contact", {
+          method: "POST",
           body: formData
           // Don't set Content-Type header - browser will set it automatically with boundary for FormData
         });
@@ -1018,13 +1014,13 @@ import "../styles/chatbot.css";
           this.showBotResponse(`❌ Sorry, there was an error. You can reach Sattiyan directly on WhatsApp at ${whatsapp}`);
         }
       } catch (error) {
-        console.error('Service submission error:', error);
+        console.error("Service submission error:", error);
         this.showBotResponse(`❌ Sorry, there was an error. You can reach Sattiyan directly on WhatsApp at ${whatsapp}`);
       }
     }
     
     showServiceInquiry(whatsapp) {
-      const whatsappLink = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}`;
+      const whatsappLink = `https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`;
       const serviceHTML = `
         <div class="mt-4 pt-4 border-t border-gray-300 dark:border-gray-700">
           <p class="text-sm text-gray-700 dark:text-gray-300 mb-3">You can reach Sattiyan directly:</p>
@@ -1058,122 +1054,122 @@ import "../styles/chatbot.css";
       
       // Append to response areas
       if (this.responseText && this.responseText.parentElement) {
-        this.responseText.parentElement.insertAdjacentHTML('beforeend', serviceHTML);
-        const form = document.getElementById('chatbot-service-form');
+        this.responseText.parentElement.insertAdjacentHTML("beforeend", serviceHTML);
+        const form = document.getElementById("chatbot-service-form");
         if (form) {
-          form.addEventListener('submit', (e) => this.handleServiceSubmit(e, whatsapp));
+          form.addEventListener("submit", (e) => this.handleServiceSubmit(e, whatsapp));
         }
       }
     }
     
     async handleContactSubmit(e) {
       e.preventDefault();
-      const nameInput = document.getElementById('contact-name');
-      const emailInput = document.getElementById('contact-email');
-      const messageInput = document.getElementById('contact-message');
+      const nameInput = document.getElementById("contact-name");
+      const emailInput = document.getElementById("contact-email");
+      const messageInput = document.getElementById("contact-message");
       
       const name = nameInput?.value;
       const email = emailInput?.value;
       const message = messageInput?.value;
       
       if (!name || !email || !message) {
-        alert('Please fill in all fields');
+        alert("Please fill in all fields");
         return;
       }
       
       try {
         const formData = new FormData();
-        formData.append('name', name);
-        formData.append('email', email);
-        formData.append('message', message);
-        formData.append('subject', 'Contact from Chatbot');
+        formData.append("name", name);
+        formData.append("email", email);
+        formData.append("message", message);
+        formData.append("subject", "Contact from Chatbot");
         
-        const response = await fetch('/api/contact', {
-          method: 'POST',
+        const response = await fetch("/api/contact", {
+          method: "POST",
           body: formData
         });
         
         const result = await response.json();
         
         if (result.success) {
-          this.showBotResponse('✅ Thank you! Your message has been sent. Sattiyan will get back to you soon.');
-          const form = document.getElementById('chatbot-contact-form');
+          this.showBotResponse("✅ Thank you! Your message has been sent. Sattiyan will get back to you soon.");
+          const form = document.getElementById("chatbot-contact-form");
           if (form) form.remove();
         } else {
-          this.showBotResponse('❌ Sorry, there was an error sending your message. Please try again or email directly at hey@sattiyans.com');
+          this.showBotResponse("❌ Sorry, there was an error sending your message. Please try again or email directly at hey@sattiyans.com");
         }
       } catch (error) {
-        console.error('Contact form error:', error);
-        this.showBotResponse('❌ Sorry, there was an error. Please try again or email directly at hey@sattiyans.com');
+        console.error("Contact form error:", error);
+        this.showBotResponse("❌ Sorry, there was an error. Please try again or email directly at hey@sattiyans.com");
       }
     }
     
-    async handleServiceSubmit(e, whatsapp) {
+    async handleServiceSubmit(e, _whatsapp) {
       e.preventDefault();
-      const nameInput = document.getElementById('service-name');
-      const emailInput = document.getElementById('service-email');
-      const projectInput = document.getElementById('service-project');
+      const nameInput = document.getElementById("service-name");
+      const emailInput = document.getElementById("service-email");
+      const projectInput = document.getElementById("service-project");
       
       const name = nameInput?.value;
       const email = emailInput?.value;
       const project = projectInput?.value;
       
       if (!name || !email || !project) {
-        alert('Please fill in all fields');
+        alert("Please fill in all fields");
         return;
       }
       
       try {
         const formData = new FormData();
-        formData.append('name', name);
-        formData.append('email', email);
-        formData.append('message', `Service Inquiry:\n\n${project}`);
-        formData.append('subject', 'Service Inquiry from Chatbot');
+        formData.append("name", name);
+        formData.append("email", email);
+        formData.append("message", `Service Inquiry:\n\n${project}`);
+        formData.append("subject", "Service Inquiry from Chatbot");
         
-        const response = await fetch('/api/contact', {
-          method: 'POST',
+        const response = await fetch("/api/contact", {
+          method: "POST",
           body: formData
         });
         
         const result = await response.json();
         
         if (result.success) {
-          this.showBotResponse('✅ Thank you for your interest! Your inquiry has been sent. Sattiyan will get back to you soon, or you can reach him directly on WhatsApp.');
-          const form = document.getElementById('chatbot-service-form');
+          this.showBotResponse("✅ Thank you for your interest! Your inquiry has been sent. Sattiyan will get back to you soon, or you can reach him directly on WhatsApp.");
+          const form = document.getElementById("chatbot-service-form");
           if (form) form.remove();
         } else {
-          this.showBotResponse('❌ Sorry, there was an error. You can reach Sattiyan directly on WhatsApp at +60143072966');
+          this.showBotResponse("❌ Sorry, there was an error. You can reach Sattiyan directly on WhatsApp at +60143072966");
         }
       } catch (error) {
-        console.error('Service form error:', error);
-        this.showBotResponse('❌ Sorry, there was an error. You can reach Sattiyan directly on WhatsApp at +60143072966');
+        console.error("Service form error:", error);
+        this.showBotResponse("❌ Sorry, there was an error. You can reach Sattiyan directly on WhatsApp at +60143072966");
       }
     }
     
     showResponseArea() {
       if (this.responseArea) {
-        this.responseArea.style.opacity = '1';
-        this.responseArea.style.transform = 'translateY(0)';
-        this.responseArea.style.pointerEvents = 'auto';
+        this.responseArea.style.opacity = "1";
+        this.responseArea.style.transform = "translateY(0)";
+        this.responseArea.style.pointerEvents = "auto";
         
         // Show close button
         if (this.closeBtn) {
-          this.closeBtn.style.opacity = '1';
-          this.closeBtn.style.pointerEvents = 'auto';
+          this.closeBtn.style.opacity = "1";
+          this.closeBtn.style.pointerEvents = "auto";
         }
       }
     }
     
     hideResponseArea() {
       if (this.responseArea) {
-        this.responseArea.style.opacity = '0';
-        this.responseArea.style.transform = 'translateY(1rem)';
-        this.responseArea.style.pointerEvents = 'none';
+        this.responseArea.style.opacity = "0";
+        this.responseArea.style.transform = "translateY(1rem)";
+        this.responseArea.style.pointerEvents = "none";
         
         // Hide close button
         if (this.closeBtn) {
-          this.closeBtn.style.opacity = '0';
-          this.closeBtn.style.pointerEvents = 'none';
+          this.closeBtn.style.opacity = "0";
+          this.closeBtn.style.pointerEvents = "none";
         }
       }
       
@@ -1186,28 +1182,28 @@ import "../styles/chatbot.css";
     
     showResponseAreaMobile() {
       if (this.responseAreaMobile) {
-        this.responseAreaMobile.style.opacity = '1';
-        this.responseAreaMobile.style.transform = 'translateY(0)';
-        this.responseAreaMobile.style.pointerEvents = 'auto';
+        this.responseAreaMobile.style.opacity = "1";
+        this.responseAreaMobile.style.transform = "translateY(0)";
+        this.responseAreaMobile.style.pointerEvents = "auto";
         
         // Show close button
         if (this.closeBtnMobile) {
-          this.closeBtnMobile.style.opacity = '1';
-          this.closeBtnMobile.style.pointerEvents = 'auto';
+          this.closeBtnMobile.style.opacity = "1";
+          this.closeBtnMobile.style.pointerEvents = "auto";
         }
       }
     }
     
     hideResponseAreaMobile() {
       if (this.responseAreaMobile) {
-        this.responseAreaMobile.style.opacity = '0';
-        this.responseAreaMobile.style.transform = 'translateY(1rem)';
-        this.responseAreaMobile.style.pointerEvents = 'none';
+        this.responseAreaMobile.style.opacity = "0";
+        this.responseAreaMobile.style.transform = "translateY(1rem)";
+        this.responseAreaMobile.style.pointerEvents = "none";
         
         // Hide close button
         if (this.closeBtnMobile) {
-          this.closeBtnMobile.style.opacity = '0';
-          this.closeBtnMobile.style.pointerEvents = 'none';
+          this.closeBtnMobile.style.opacity = "0";
+          this.closeBtnMobile.style.pointerEvents = "none";
         }
       }
       
@@ -1224,12 +1220,12 @@ import "../styles/chatbot.css";
       
       // Hide suggestions
       if (this.suggestionsContainer) {
-        this.suggestionsContainer.classList.add('hidden');
+        this.suggestionsContainer.classList.add("hidden");
       }
       
       // Clear input immediately
       const userMessage = message;
-      this.input.value = '';
+      this.input.value = "";
       this.handleInputChange();
       
       // Check if we're in a contact/service flow
@@ -1239,7 +1235,7 @@ import "../styles/chatbot.css";
       
       // Add to conversation history
       this.conversationHistory.push({
-        role: 'user',
+        role: "user",
         content: userMessage
       });
       
@@ -1257,70 +1253,70 @@ import "../styles/chatbot.css";
         };
         
         const bodyString = JSON.stringify(requestBody);
-        console.log('Sending request:', { message: userMessage.substring(0, 50), bodyLength: bodyString.length });
+        console.log("Sending request:", { message: userMessage.substring(0, 50), bodyLength: bodyString.length });
         
         // Use fetch directly - don't wrap in Request object
-        const response = await fetch('/api/chatbot', {
-          method: 'POST',
+        const response = await fetch("/api/chatbot", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'text/plain, application/json'
+            "Content-Type": "application/json",
+            "Accept": "text/plain, application/json"
           },
           body: bodyString
         });
         
-        console.log('🔵 Client - Response status:', response.status);
-        console.log('🔵 Client - Response ok:', response.ok);
-        console.log('🔵 Client - Response headers:', Object.fromEntries(response.headers.entries()));
+        console.log("🔵 Client - Response status:", response.status);
+        console.log("🔵 Client - Response ok:", response.ok);
+        console.log("🔵 Client - Response headers:", Object.fromEntries(response.headers.entries()));
         
         if (!response.ok) {
           const errorText = await response.text();
-          console.error('🔴 Client - Error response:', errorText);
+          console.error("🔴 Client - Error response:", errorText);
           let errorData;
           try {
             errorData = JSON.parse(errorText);
           } catch (e) {
-            errorData = { error: 'Unknown error', details: errorText };
+            errorData = { error: "Unknown error", details: errorText };
           }
           throw new Error(errorData.error || errorData.details || `HTTP ${response.status}`);
         }
         
-        const contentType = response.headers.get('content-type') || '';
-        if (contentType.includes('application/json')) {
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
           const elapsed = Date.now() - thinkingStart;
           if (elapsed < minThinkingMs) {
             await this.sleep(minThinkingMs - elapsed);
           }
           const responseText = await response.text();
-          console.log('🔵 Client - Response text:', responseText.substring(0, 200));
+          console.log("🔵 Client - Response text:", responseText.substring(0, 200));
           const data = JSON.parse(responseText);
-          const aiMessage = data.message || 'Sorry, I could not generate a response.';
+          const aiMessage = data.message || "Sorry, I could not generate a response.";
 
-          if (data.actionType === 'projects_showcase' && Array.isArray(data.projects)) {
+          if (data.actionType === "projects_showcase" && Array.isArray(data.projects)) {
             this.hideTypingIndicator();
             this.renderProjectsShowcase(aiMessage, data.projects);
             this.conversationHistory.push({
-              role: 'assistant',
-              content: `${aiMessage}\n${data.projects.map((p) => `- ${p.title}`).join('\n')}`
+              role: "assistant",
+              content: `${aiMessage}\n${data.projects.map((p) => `- ${p.title}`).join("\n")}`
             });
-          } else if (data.action === 'contact' || data.actionType === 'contact_form') {
+          } else if (data.action === "contact" || data.actionType === "contact_form") {
             this.startContactFlow();
-          } else if (data.action === 'service' || data.actionType === 'service_inquiry') {
+          } else if (data.action === "service" || data.actionType === "service_inquiry") {
             this.startServiceFlow(data.whatsapp);
           } else {
             this.showBotResponse(aiMessage);
             this.conversationHistory.push({
-              role: 'assistant',
+              role: "assistant",
               content: aiMessage
             });
           }
         } else {
           const reader = response.body?.getReader();
           const decoder = new TextDecoder();
-          let aiMessage = '';
+          let aiMessage = "";
           let firstChunkShown = false;
           if (!reader) {
-            throw new Error('Streaming response not available');
+            throw new Error("Streaming response not available");
           }
 
           while (true) {
@@ -1342,7 +1338,7 @@ import "../styles/chatbot.css";
 
           aiMessage += decoder.decode();
           if (!aiMessage.trim()) {
-            aiMessage = 'Sorry, I could not generate a response.';
+            aiMessage = "Sorry, I could not generate a response.";
           }
           if (!firstChunkShown) {
             const elapsed = Date.now() - thinkingStart;
@@ -1355,14 +1351,14 @@ import "../styles/chatbot.css";
           this.startAutoCloseTimer();
           this.hideTypingIndicator();
           this.conversationHistory.push({
-            role: 'assistant',
+            role: "assistant",
             content: aiMessage
           });
         }
         
       } catch (error) {
-        console.error('Chatbot error:', error);
-        const errorMessage = error.message || 'Sorry, there was an error. Please try again.';
+        console.error("Chatbot error:", error);
+        const errorMessage = error.message || "Sorry, there was an error. Please try again.";
         this.showBotResponse(`❌ ${errorMessage}`);
       }
     }
@@ -1370,8 +1366,8 @@ import "../styles/chatbot.css";
   
   // Initialize when DOM is loaded
   // Production bundles this script into every page using PageLayout, even with hideChatbot.
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!document.getElementById('chatbot-input')) return;
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!document.getElementById("chatbot-input")) return;
     new SimpleChatbot();
   });
 </script>
