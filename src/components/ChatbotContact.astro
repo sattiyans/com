@@ -963,13 +963,6 @@ import "../styles/chatbot.css";
         formData.append('message', data.message || '');
         formData.append('subject', 'Contact from Chatbot');
         
-        // Debug: Log FormData contents
-        console.log('Submitting contact form with:', {
-          name: data.name,
-          email: data.email,
-          message: data.message
-        });
-        
         const response = await fetch('/api/contact', {
           method: 'POST',
           body: formData
@@ -996,13 +989,6 @@ import "../styles/chatbot.css";
         formData.append('email', data.email || '');
         formData.append('message', `Service Inquiry:\n\n${data.project || ''}`);
         formData.append('subject', 'Service Inquiry from Chatbot');
-        
-        // Debug: Log FormData contents
-        console.log('Submitting service inquiry with:', {
-          name: data.name,
-          email: data.email,
-          project: data.project
-        });
         
         const response = await fetch('/api/contact', {
           method: 'POST',

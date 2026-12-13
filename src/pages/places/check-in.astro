@@ -13,6 +13,7 @@ export const prerender = false;
 const owner = isOwner(Astro.cookies);
 const configured = isAuthConfigured();
 const loginError = Astro.url.searchParams.get("error") === "1";
+const loginLocked = Astro.url.searchParams.get("error") === "locked";
 const prefill = Astro.url.searchParams.get("link") ?? "";
 const recent = owner ? await listRecentCheckins() : [];
 
@@ -70,6 +71,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
                     </div>
                   </div>
                   {loginError && <p class={alertError}>Wrong password. Try again.</p>}
+                  {loginLocked && <p class={alertError}>Too many attempts. Try again in 15 minutes.</p>}
                   <button type="submit" class:list={[btnPrimary, "w-full"]}>Sign in</button>
                 </form>
               )

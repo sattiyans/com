@@ -1,58 +1,69 @@
 import type { APIRoute } from 'astro';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { clientIp, isSameOrigin, rateLimit } from '@lib/rate-limit';
 
 // Ensure this route is never prerendered
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request }) => {
+const MAX_MESSAGE_CHARS = 1000;
+const MAX_HISTORY_ITEMS = 10;
+const MAX_HISTORY_CHARS = 2000;
+const RATE_LIMIT = 20; // requests per IP
+const RATE_WINDOW_MS = 10 * 60 * 1000; // per 10 minutes
+
+type ChatTurn = { role: 'user' | 'assistant'; content: string };
+
+// Only user/assistant turns from the client, trimmed, so callers can't inject
+// system prompts or send huge payloads on our OpenAI key.
+function sanitizeHistory(raw: unknown): ChatTurn[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((m): m is { role: string; content: string } =>
+      !!m && typeof m === 'object' &&
+      (m.role === 'user' || m.role === 'assistant') &&
+      typeof m.content === 'string')
+    .slice(-MAX_HISTORY_ITEMS)
+    .map((m) => ({ role: m.role as ChatTurn['role'], content: m.content.slice(0, MAX_HISTORY_CHARS) }));
+}
+
+function jsonError(error: string, status: number, extra: Record<string, string> = {}) {
+  return new Response(JSON.stringify({ error }), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...extra },
+  });
+}
+
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
-    console.log('=== CHATBOT API CALLED ===');
-    console.log('Request method:', request.method);
-    console.log('Request headers:', Object.fromEntries(request.headers.entries()));
-    
-    // Use exact same pattern as letterboxd-analytics.ts which works
+    if (!isSameOrigin(request)) {
+      return jsonError('Forbidden', 403);
+    }
+
+    const ip = clientIp(request, clientAddress);
+    if (!rateLimit(`chatbot:${ip}`, RATE_LIMIT, RATE_WINDOW_MS)) {
+      return jsonError('Too many messages. Please try again in a few minutes.', 429, { 'Retry-After': '600' });
+    }
+
     let body;
     try {
       body = await request.json();
-      console.log('Request body:', body);
-    } catch (jsonError: any) {
-      console.error('JSON parsing error:', jsonError);
-      console.error('Error details:', {
-        message: jsonError?.message,
-        name: jsonError?.name,
-        stack: jsonError?.stack
-      });
-      return new Response(JSON.stringify({ 
-        error: 'Invalid JSON in request body',
-        details: jsonError?.message || 'Could not parse request body as JSON'
-      }), {
-        status: 400,
-        headers: { 
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*'
-        }
-      });
+    } catch {
+      return jsonError('Invalid JSON in request body', 400);
     }
 
     if (!body || typeof body !== 'object') {
-      return new Response(JSON.stringify({ 
-        error: 'Invalid request body format' 
-      }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' }
-      });
+      return jsonError('Invalid request body format', 400);
     }
 
-    const { message, conversationHistory = [], stream = false } = body;
+    const { message, stream = false } = body;
+    const conversationHistory = sanitizeHistory(body.conversationHistory);
 
     if (!message || typeof message !== 'string') {
-      return new Response(JSON.stringify({ 
-        error: 'Message is required' 
-      }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' }
-      });
+      return jsonError('Message is required', 400);
+    }
+    if (message.length > MAX_MESSAGE_CHARS) {
+      return jsonError(`Message is too long (max ${MAX_MESSAGE_CHARS} characters)`, 400);
     }
 
     // Load knowledge base
@@ -78,7 +89,6 @@ export const POST: APIRoute = async ({ request }) => {
         const kbContent = readFileSync(path, 'utf-8');
         knowledgeBase = JSON.parse(kbContent);
         knowledgeBasePath = path;
-        console.log(`✅ Knowledge base loaded from file system: ${path}`);
         break;
       } catch (e: any) {
         // Try next path
@@ -91,12 +101,10 @@ export const POST: APIRoute = async ({ request }) => {
       const siteUrl = import.meta.env.SITE || 'https://sattiyans.com';
       const publicUrl = `${siteUrl}/knowledge-base.json`;
       try {
-        console.log(`Attempting to fetch knowledge base from: ${publicUrl}`);
         const response = await fetch(publicUrl);
         if (response.ok) {
           knowledgeBase = await response.json();
           knowledgeBasePath = publicUrl;
-          console.log(`✅ Knowledge base loaded from public URL: ${publicUrl}`);
         } else {
           console.error(`Failed to fetch from ${publicUrl}: ${response.status} ${response.statusText}`);
         }
@@ -109,8 +117,7 @@ export const POST: APIRoute = async ({ request }) => {
       console.error('❌ Knowledge base not found. Tried file paths:', triedPaths);
       console.error('Current working directory:', cwd);
       return new Response(JSON.stringify({ 
-        error: 'Knowledge base not found. Please ensure the build process generates knowledge-base.json',
-        details: `Tried ${triedPaths.length} file paths and public URL. Current directory: ${cwd}`
+        error: 'Knowledge base not found. Please ensure the build process generates knowledge-base.json'
       }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' }
@@ -178,9 +185,6 @@ export const POST: APIRoute = async ({ request }) => {
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'no-cache, no-store, must-revalidate',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'POST',
-          'Access-Control-Allow-Headers': 'Content-Type'
         }
       });
     }
@@ -209,7 +213,7 @@ IMPORTANT RULES:
 KNOWLEDGE BASE:
 ${context}`
       },
-      ...conversationHistory.slice(-10), // Keep last 10 messages for context
+      ...conversationHistory,
       {
         role: 'user',
         content: message
@@ -244,9 +248,9 @@ ${context}`
         } catch (e) {
           console.error('Error parsing OpenAI stream error response:', e);
         }
+        console.error('OpenAI stream error:', errorData.error?.message, 'Status:', streamResponse.status);
         return new Response(JSON.stringify({
-          error: 'Failed to stream response from AI',
-          details: errorData.error?.message || `HTTP ${streamResponse.status}: ${streamResponse.statusText}`
+          error: 'Failed to stream response from AI'
         }), {
           status: 500,
           headers: { 'Content-Type': 'application/json' }
@@ -304,9 +308,6 @@ ${context}`
         headers: {
           'Content-Type': 'text/plain; charset=utf-8',
           'Cache-Control': 'no-cache, no-store, must-revalidate',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'POST',
-          'Access-Control-Allow-Headers': 'Content-Type',
           'X-Accel-Buffering': 'no'
         }
       });
@@ -339,8 +340,7 @@ ${context}`
       }
       console.error('OpenAI API error:', errorData, 'Status:', response.status);
       return new Response(JSON.stringify({ 
-        error: 'Failed to get response from AI',
-        details: errorData.error?.message || `HTTP ${response.status}: ${response.statusText}`
+        error: 'Failed to get response from AI'
       }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' }
@@ -357,8 +357,7 @@ ${context}`
     } catch (parseError) {
       console.error('Error parsing OpenAI response:', parseError);
       return new Response(JSON.stringify({ 
-        error: 'Failed to parse AI response',
-        details: parseError instanceof Error ? parseError.message : 'Unknown parsing error'
+        error: 'Failed to parse AI response'
       }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' }
@@ -386,17 +385,13 @@ ${context}`
       headers: { 
         'Content-Type': 'application/json',
         'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'POST',
-        'Access-Control-Allow-Headers': 'Content-Type'
       }
     });
 
   } catch (error) {
     console.error('Chatbot API error:', error);
     return new Response(JSON.stringify({ 
-      error: 'Internal server error',
-      details: error instanceof Error ? error.message : 'Unknown error'
+      error: 'Internal server error'
     }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
