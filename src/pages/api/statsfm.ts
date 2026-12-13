@@ -1,18 +1,18 @@
-import type { APIRoute } from 'astro';
+import type { APIRoute } from "astro";
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ request }) => {
+export const GET: APIRoute = async () => {
   try {
-    console.log('Fetching Stats.fm stats...');
+    console.log("Fetching Stats.fm stats...");
     
     // Stats.fm profile URL
-    const username = 'sattiyans';
+    const username = "sattiyans";
     const profileUrl = `https://stats.fm/${username}`;
     
     const response = await fetch(profileUrl, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; WebsiteBot/1.0)',
+        "User-Agent": "Mozilla/5.0 (compatible; WebsiteBot/1.0)",
       },
     });
 
@@ -30,13 +30,13 @@ export const GET: APIRoute = async ({ request }) => {
     // Look for patterns like "X,XXX tracks" or "XXX tracks"
     const tracksMatch = html.match(/([\d,]+)\s+tracks?/i) || html.match(/tracks?[:\s]+([\d,]+)/i);
     if (tracksMatch) {
-      totalTracks = parseInt(tracksMatch[1].replace(/,/g, '')) || 0;
+      totalTracks = parseInt(tracksMatch[1].replace(/,/g, "")) || 0;
     }
     
     // Look for minutes/streams patterns
     const minutesMatch = html.match(/([\d,]+)\s+minutes?/i) || html.match(/minutes?[:\s]+([\d,]+)/i);
     if (minutesMatch) {
-      totalMinutes = parseInt(minutesMatch[1].replace(/,/g, '')) || 0;
+      totalMinutes = parseInt(minutesMatch[1].replace(/,/g, "")) || 0;
     }
     
     // Alternative: Look for data attributes or JSON in script tags
@@ -53,7 +53,7 @@ export const GET: APIRoute = async ({ request }) => {
       }
     }
     
-    console.log('Extracted Stats.fm data:', { totalTracks, totalMinutes });
+    console.log("Extracted Stats.fm data:", { totalTracks, totalMinutes });
 
     return new Response(JSON.stringify({ 
       totalTracks,
@@ -62,22 +62,22 @@ export const GET: APIRoute = async ({ request }) => {
     }), {
       status: 200,
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
       },
     });
   } catch (error) {
-    console.error('Stats.fm stats error:', error);
+    console.error("Stats.fm stats error:", error);
     return new Response(JSON.stringify({ 
       totalTracks: 0,
       totalMinutes: 0,
       success: false,
-      error: 'Failed to fetch stats'
+      error: "Failed to fetch stats"
     }), {
       status: 200, // Return 200 so UI doesn't break
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
       },
     });
   }

@@ -1,14 +1,14 @@
-import { readdirSync, readFileSync, writeFileSync, statSync, existsSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { readdirSync, readFileSync, writeFileSync, statSync, existsSync } from "fs";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const rootDir = join(__dirname, '..');
+const rootDir = join(__dirname, "..");
 
 // Helper to parse frontmatter and content
 function parseMarkdown(filePath) {
-  const content = readFileSync(filePath, 'utf-8');
+  const content = readFileSync(filePath, "utf-8");
   const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   
   if (!frontmatterMatch) {
@@ -20,29 +20,29 @@ function parseMarkdown(filePath) {
   
   // Parse YAML-like frontmatter (simple parser)
   const frontmatter = {};
-  frontmatterText.split('\n').forEach(line => {
+  frontmatterText.split("\n").forEach(line => {
     const match = line.match(/^(\w+):\s*(.+)$/);
     if (match) {
       const key = match[1];
       let value = match[2].trim();
       
       // Remove quotes if present
-      if ((value.startsWith('"') && value.endsWith('"')) || 
+      if ((value.startsWith("\"") && value.endsWith("\"")) || 
           (value.startsWith("'") && value.endsWith("'"))) {
         value = value.slice(1, -1);
       }
       
       // Parse arrays
-      if (value.startsWith('[') && value.endsWith(']')) {
-        value = value.slice(1, -1).split(',').map(v => v.trim().replace(/["']/g, ''));
+      if (value.startsWith("[") && value.endsWith("]")) {
+        value = value.slice(1, -1).split(",").map(v => v.trim().replace(/["']/g, ""));
       }
       
       // Parse booleans
-      if (value === 'true') value = true;
-      if (value === 'false') value = false;
+      if (value === "true") value = true;
+      if (value === "false") value = false;
       
       // Parse dates (ISO format) - only if value is a string
-      if (typeof value === 'string' && value.match(/^\d{4}-\d{2}-\d{2}/)) {
+      if (typeof value === "string" && value.match(/^\d{4}-\d{2}-\d{2}/)) {
         try {
           value = new Date(value).toISOString();
         } catch (e) {
@@ -59,30 +59,30 @@ function parseMarkdown(filePath) {
 
 // Helper to strip markdown and get plain text
 function stripMarkdown(markdown) {
-  if (!markdown) return '';
+  if (!markdown) return "";
   
   return markdown
     // Remove code blocks
-    .replace(/```[\s\S]*?```/g, '')
+    .replace(/```[\s\S]*?```/g, "")
     // Remove inline code
-    .replace(/`[^`]*`/g, '')
+    .replace(/`[^`]*`/g, "")
     // Remove headers
-    .replace(/^#{1,6}\s+(.+)$/gm, '$1')
+    .replace(/^#{1,6}\s+(.+)$/gm, "$1")
     // Remove links but keep text
-    .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     // Remove images
-    .replace(/!\[([^\]]*)\]\([^\)]+\)/g, '')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "")
     // Remove bold/italic
-    .replace(/\*\*([^\*]+)\*\*/g, '$1')
-    .replace(/\*([^\*]+)\*/g, '$1')
-    .replace(/_([^_]+)_/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/_([^_]+)_/g, "$1")
     // Remove horizontal rules
-    .replace(/^---$/gm, '')
+    .replace(/^---$/gm, "")
     // Remove list markers
-    .replace(/^[\s]*[-*+]\s+/gm, '')
-    .replace(/^[\s]*\d+\.\s+/gm, '')
+    .replace(/^[\s]*[-*+]\s+/gm, "")
+    .replace(/^[\s]*\d+\.\s+/gm, "")
     // Clean up extra whitespace
-    .replace(/\n{3,}/g, '\n\n')
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
@@ -97,7 +97,7 @@ function getAllMarkdownFiles(dir, fileList = []) {
     
     if (stat.isDirectory()) {
       getAllMarkdownFiles(filePath, fileList);
-    } else if (file.endsWith('.md')) {
+    } else if (file.endsWith(".md")) {
       fileList.push(filePath);
     }
   });
@@ -106,7 +106,7 @@ function getAllMarkdownFiles(dir, fileList = []) {
 }
 
 async function generateKnowledgeBase() {
-  console.log('📚 Generating knowledge base...\n');
+  console.log("📚 Generating knowledge base...\n");
 
   const knowledgeBase = {
     generatedAt: new Date().toISOString(),
@@ -135,22 +135,22 @@ async function generateKnowledgeBase() {
   };
 
   try {
-    const contentDir = join(rootDir, 'src', 'content');
+    const contentDir = join(rootDir, "src", "content");
     
     // Get all projects
-    console.log('📦 Gathering projects...');
-    const projectFiles = getAllMarkdownFiles(join(contentDir, 'projects'));
+    console.log("📦 Gathering projects...");
+    const projectFiles = getAllMarkdownFiles(join(contentDir, "projects"));
     for (const filePath of projectFiles) {
       const { frontmatter, body } = parseMarkdown(filePath);
       
       if (frontmatter.draft || frontmatter.password) continue;
       
-      const slug = filePath.split('/').pop().replace('.md', '');
+      const slug = filePath.split("/").pop().replace(".md", "");
       const plainText = stripMarkdown(body);
       
       knowledgeBase.projects.push({
-        title: frontmatter.title || '',
-        description: frontmatter.description || '',
+        title: frontmatter.title || "",
+        description: frontmatter.description || "",
         content: plainText,
         role: frontmatter.role || null,
         client: frontmatter.client || null,
@@ -168,20 +168,20 @@ async function generateKnowledgeBase() {
     console.log(`   ✓ Found ${knowledgeBase.projects.length} projects\n`);
 
     // Get all work experience
-    console.log('💼 Gathering work experience...');
-    const workFiles = getAllMarkdownFiles(join(contentDir, 'work'));
+    console.log("💼 Gathering work experience...");
+    const workFiles = getAllMarkdownFiles(join(contentDir, "work"));
     for (const filePath of workFiles) {
       const { frontmatter, body } = parseMarkdown(filePath);
       
-      const slug = filePath.split('/').pop().replace('.md', '');
+      const slug = filePath.split("/").pop().replace(".md", "");
       const plainText = stripMarkdown(body);
       
       knowledgeBase.work.push({
-        company: frontmatter.company || '',
-        role: frontmatter.role || '',
+        company: frontmatter.company || "",
+        role: frontmatter.role || "",
         dateStart: frontmatter.dateStart || new Date().toISOString(),
-        dateEnd: frontmatter.dateEnd || 'Current',
-        summary: frontmatter.summary || '',
+        dateEnd: frontmatter.dateEnd || "Current",
+        summary: frontmatter.summary || "",
         content: plainText,
         slug: slug,
         url: `/work/${slug}`
@@ -190,21 +190,21 @@ async function generateKnowledgeBase() {
     console.log(`   ✓ Found ${knowledgeBase.work.length} work entries\n`);
 
     // Get all blog posts
-    console.log('📝 Gathering blog posts...');
-    const blogFiles = getAllMarkdownFiles(join(contentDir, 'blog'));
+    console.log("📝 Gathering blog posts...");
+    const blogFiles = getAllMarkdownFiles(join(contentDir, "blog"));
     for (const filePath of blogFiles) {
       const { frontmatter, body } = parseMarkdown(filePath);
       
       if (frontmatter.draft) continue;
       
       // Get slug from directory structure (blog/01-title/index.md -> 01-title)
-      const pathParts = filePath.split('/');
-      const slug = pathParts[pathParts.length - 2] || pathParts[pathParts.length - 1].replace('.md', '');
+      const pathParts = filePath.split("/");
+      const slug = pathParts[pathParts.length - 2] || pathParts[pathParts.length - 1].replace(".md", "");
       const plainText = stripMarkdown(body);
       
       knowledgeBase.blog.push({
-        title: frontmatter.title || '',
-        description: frontmatter.description || '',
+        title: frontmatter.title || "",
+        description: frontmatter.description || "",
         content: plainText,
         date: frontmatter.date || new Date().toISOString(),
         slug: slug,
@@ -216,10 +216,10 @@ async function generateKnowledgeBase() {
     console.log(`   ✓ Found ${knowledgeBase.blog.length} blog posts\n`);
 
     // Add tools - read from tools/index.astro
-    console.log('🛠️  Gathering tools...');
+    console.log("🛠️  Gathering tools...");
     try {
-      const toolsPagePath = join(rootDir, 'src', 'pages', 'tools', 'index.astro');
-      const toolsPageContent = readFileSync(toolsPagePath, 'utf-8');
+      const toolsPagePath = join(rootDir, "src", "pages", "tools", "index.astro");
+      const toolsPageContent = readFileSync(toolsPagePath, "utf-8");
       
       // Extract tools array from the page
       const toolsMatch = toolsPageContent.match(/const tools = \[([\s\S]*?)\];/);
@@ -238,7 +238,7 @@ async function generateKnowledgeBase() {
         knowledgeBase.tools = toolsArray.length > 0 ? toolsArray : knowledgeBase.tools;
       }
     } catch (e) {
-      console.log('   ⚠️  Could not read tools page, using default list');
+      console.log("   ⚠️  Could not read tools page, using default list");
     }
     
     // Fallback to default if extraction failed
@@ -309,7 +309,7 @@ async function generateKnowledgeBase() {
 
     // Prefer live registry from tools.ts when available
     try {
-      const toolsTs = readFileSync(join(rootDir, 'src', 'data', 'tools.ts'), 'utf-8');
+      const toolsTs = readFileSync(join(rootDir, "src", "data", "tools.ts"), "utf-8");
       const fromTs = [];
       const re = /slug:\s*"([^"]+)"[\s\S]*?href:\s*"([^"]+)"[\s\S]*?shortName:\s*"([^"]+)"[\s\S]*?category:\s*"([^"]+)"[\s\S]*?description:\s*"([^"]+)"/g;
       let m;
@@ -329,7 +329,7 @@ async function generateKnowledgeBase() {
     console.log(`   ✓ Found ${knowledgeBase.tools.length} tools\n`);
 
     // Add uses data - already correctly defined, just ensure it's included
-    console.log('🎯 Gathering uses/setup...');
+    console.log("🎯 Gathering uses/setup...");
     knowledgeBase.uses = {
       hardware: [
         { name: "MacBook Air M2", description: "512GB SSD, 16GB RAM" },
@@ -385,7 +385,7 @@ async function generateKnowledgeBase() {
     console.log(`   ✓ Found uses data\n`);
 
     // Extract skills from projects
-    console.log('🎓 Extracting skills...');
+    console.log("🎓 Extracting skills...");
     const allTechStacks = new Set();
     knowledgeBase.projects.forEach(project => {
       if (project.techStack && Array.isArray(project.techStack)) {
@@ -396,15 +396,15 @@ async function generateKnowledgeBase() {
     console.log(`   ✓ Found ${knowledgeBase.skills.length} unique skills\n`);
 
     // Add recently watched films from Letterboxd
-    console.log('🎬 Gathering recently watched films...');
+    console.log("🎬 Gathering recently watched films...");
     try {
-      const username = 'sattiyans';
+      const username = "sattiyans";
       const rssUrl = `https://letterboxd.com/${username}/rss/`;
       
       const response = await fetch(rssUrl, {
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; KnowledgeBaseBot/1.0)',
-          'Accept': 'application/rss+xml, application/xml, text/xml, */*'
+          "User-Agent": "Mozilla/5.0 (compatible; KnowledgeBaseBot/1.0)",
+          "Accept": "application/rss+xml, application/xml, text/xml, */*"
         }
       });
       
@@ -431,11 +431,11 @@ async function generateKnowledgeBase() {
               const year = yearMatch ? parseInt(yearMatch[1]) : new Date().getFullYear();
               
               // Clean title - remove year and rating
-              let cleanTitle = fullTitle.replace(/, \d{4} - [★☆½]+$/, '').replace(/ - [★☆½]+$/, '').trim();
+              let cleanTitle = fullTitle.replace(/, \d{4} - [★☆½]+$/, "").replace(/ - [★☆½]+$/, "").trim();
               
               // Extract link
               const linkMatch = itemXml.match(/<link>(.*?)<\/link>/);
-              const url = linkMatch ? linkMatch[1].trim() : '';
+              const url = linkMatch ? linkMatch[1].trim() : "";
               
               // Extract pubDate (watched date)
               const dateMatch = itemXml.match(/<pubDate>(.*?)<\/pubDate>/);
@@ -446,12 +446,12 @@ async function generateKnowledgeBase() {
               const ratingMatch = fullTitle.match(/([★☆½]+)$/);
               if (ratingMatch) {
                 const stars = ratingMatch[1];
-                rating = stars.split('★').length - 1;
-                if (stars.includes('½')) rating += 0.5;
+                rating = stars.split("★").length - 1;
+                if (stars.includes("½")) rating += 0.5;
               }
               
               // Only include films (not lists)
-              if (cleanTitle && url && url.includes('/film/') && !url.includes('/list/')) {
+              if (cleanTitle && url && url.includes("/film/") && !url.includes("/list/")) {
                 recentFilms.push({
                   title: cleanTitle,
                   year: year,
@@ -472,7 +472,7 @@ async function generateKnowledgeBase() {
           knowledgeBase.watched.recentFilms = recentFilms;
           console.log(`   ✓ Found ${recentFilms.length} recently watched films\n`);
         } else {
-          console.log('   ⚠️  No films found in RSS feed\n');
+          console.log("   ⚠️  No films found in RSS feed\n");
         }
       } else {
         console.log(`   ⚠️  Could not fetch Letterboxd RSS (status: ${response.status})\n`);
@@ -482,10 +482,10 @@ async function generateKnowledgeBase() {
     }
 
     // Write to public folder
-    const outputPath = join(rootDir, 'public', 'knowledge-base.json');
-    writeFileSync(outputPath, JSON.stringify(knowledgeBase, null, 2), 'utf-8');
+    const outputPath = join(rootDir, "public", "knowledge-base.json");
+    writeFileSync(outputPath, JSON.stringify(knowledgeBase, null, 2), "utf-8");
     
-    console.log('✅ Knowledge base generated successfully!');
+    console.log("✅ Knowledge base generated successfully!");
     console.log(`📄 Saved to: ${outputPath}`);
     console.log(`\n📊 Summary:`);
     console.log(`   - Projects: ${knowledgeBase.projects.length}`);
@@ -496,7 +496,7 @@ async function generateKnowledgeBase() {
     console.log(`   - Watched: Page information included`);
     
   } catch (error) {
-    console.error('❌ Error generating knowledge base:', error);
+    console.error("❌ Error generating knowledge base:", error);
     process.exit(1);
   }
 }

@@ -148,8 +148,8 @@
 </div>
 
 <script>
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('.gv-svg').forEach(function (svg) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".gv-svg").forEach(function (svg) {
       if ((svg as any).pauseAnimations) (svg as any).pauseAnimations();
     });
   }

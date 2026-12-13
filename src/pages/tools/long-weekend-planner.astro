@@ -111,7 +111,7 @@ const tool = getTool("long-weekend-planner")!;
       }
 
       function weekendMode() {
-        const el = document.querySelector('input[name="weekend"]:checked');
+        const el = document.querySelector("input[name=\"weekend\"]:checked");
         return el ? el.value : "sat-sun";
       }
 
@@ -216,9 +216,9 @@ const tool = getTool("long-weekend-planner")!;
           ? tips
               .map(
                 (t) =>
-                  '<li class="py-3 space-y-1"><span class="block font-medium text-black dark:text-white">Take ' +
+                  "<li class=\"py-3 space-y-1\"><span class=\"block font-medium text-black dark:text-white\">Take " +
                   t.leaveLabel +
-                  '</span><span class="block text-xs text-black/50 dark:text-white/50">' +
+                  "</span><span class=\"block text-xs text-black/50 dark:text-white/50\">" +
                   t.al +
                   " AL → " +
                   t.days +
@@ -227,15 +227,15 @@ const tool = getTool("long-weekend-planner")!;
                   "</span></li>"
               )
               .join("")
-          : '<li class="py-3 text-black/50 dark:text-white/50">No strong bridges found for this weekend style.</li>';
+          : "<li class=\"py-3 text-black/50 dark:text-white/50\">No strong bridges found for this weekend style.</li>";
 
         document.getElementById("out-holidays").innerHTML = HOLIDAYS.map((h) => {
           const d = parse(h.date);
           const stretch = stretchLength(d, set);
           return (
-            '<li class="flex flex-col sm:flex-row sm:justify-between gap-1 py-2.5"><span class="text-black dark:text-white">' +
+            "<li class=\"flex flex-col sm:flex-row sm:justify-between gap-1 py-2.5\"><span class=\"text-black dark:text-white\">" +
             h.name +
-            '</span><span class="text-black/50 dark:text-white/50 text-xs sm:text-sm">' +
+            "</span><span class=\"text-black/50 dark:text-white/50 text-xs sm:text-sm\">" +
             fmt(d) +
             (stretch.days >= 3 ? " · " + stretch.days + "-day stretch" : "") +
             "</span></li>"
@@ -243,7 +243,7 @@ const tool = getTool("long-weekend-planner")!;
         }).join("");
       }
 
-      document.querySelectorAll('input[name="weekend"]').forEach((el) => el.addEventListener("change", recalc));
+      document.querySelectorAll("input[name=\"weekend\"]").forEach((el) => el.addEventListener("change", recalc));
       recalc();
     })();
   </script>

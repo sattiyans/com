@@ -166,16 +166,16 @@
 <script>
   async function loadGitHubStreak() {
     try {
-      const response = await fetch('/api/github-streak');
+      const response = await fetch("/api/github-streak");
       const data = await response.json();
       
-      const container = document.getElementById('github-streak');
+      const container = document.getElementById("github-streak");
       if (!container) return;
       
       if (data.error) {
         // Store error data for unified banner
         (window as any).githubData = {
-          type: 'github',
+          type: "github",
           currentStreak: 0,
           longestStreak: 0,
           thisYearCommits: 0,
@@ -195,7 +195,7 @@
       
       // Store data for unified banner
       (window as any).githubData = {
-        type: 'github',
+        type: "github",
         currentStreak,
         longestStreak,
         thisYearCommits,
@@ -203,10 +203,9 @@
       };
       
       // Determine streak status and colors
-      let streakText, dotColor, animatedIcon;
+      let dotColor, animatedIcon;
       
       if (currentStreak === 0) {
-        streakText = "No recent commits";
         dotColor = "bg-gray-400";
         animatedIcon = `
           <div class="relative w-4 h-4 flex items-center justify-center">
@@ -217,7 +216,6 @@
           </div>
         `;
       } else if (currentStreak >= 7) {
-        streakText = `${currentStreak} day streak`;
         dotColor = "bg-orange-500";
         animatedIcon = `
           <div class="relative w-4 h-4 flex items-center justify-center">
@@ -225,7 +223,6 @@
           </div>
         `;
       } else if (currentStreak >= 3) {
-        streakText = `${currentStreak} day streak`;
         dotColor = "bg-yellow-500";
         animatedIcon = `
           <div class="relative w-4 h-4 flex items-center justify-center">
@@ -233,7 +230,6 @@
           </div>
         `;
       } else {
-        streakText = `${currentStreak} day streak`;
         dotColor = "bg-green-500";
         animatedIcon = `
           <div class="relative w-4 h-4 flex items-center justify-center">
@@ -256,7 +252,7 @@
           `;
           
           // Populate dropup with stats
-          const githubStats = document.getElementById('github-stats');
+          const githubStats = document.getElementById("github-stats");
           
           if (githubStats) {
             githubStats.innerHTML = `
@@ -280,8 +276,8 @@
           // Add click event listener for dropup
           attachGitHubClickHandler();
     } catch (error) {
-      console.error('Error loading GitHub streak:', error);
-      const container = document.getElementById('github-streak');
+      console.error("Error loading GitHub streak:", error);
+      const container = document.getElementById("github-streak");
       if (container) {
         container.innerHTML = `
           <div class="inline-flex items-center gap-2 px-3 py-1 bg-red-50 dark:bg-red-900/20 rounded-full text-xs font-medium whitespace-nowrap">
@@ -295,46 +291,46 @@
   
   // Function to attach click handler for GitHub dropup
   function attachGitHubClickHandler() {
-    const trigger = document.getElementById('github-trigger');
-    const dropup = document.getElementById('github-dropup');
+    const trigger = document.getElementById("github-trigger");
+    const dropup = document.getElementById("github-dropup");
     
-    console.log('Attaching GitHub click handler:', { trigger, dropup });
+    console.log("Attaching GitHub click handler:", { trigger, dropup });
     
     if (trigger && dropup) {
       // Remove existing listener to avoid duplicates
-      trigger.removeEventListener('click', handleGitHubClick);
-      trigger.addEventListener('click', handleGitHubClick);
-      console.log('GitHub click handler attached');
+      trigger.removeEventListener("click", handleGitHubClick);
+      trigger.addEventListener("click", handleGitHubClick);
+      console.log("GitHub click handler attached");
     } else {
-      console.log('GitHub elements not found, retrying in 100ms');
+      console.log("GitHub elements not found, retrying in 100ms");
       setTimeout(attachGitHubClickHandler, 100);
     }
   }
   
   function handleGitHubClick(e: Event) {
-    console.log('GitHub clicked!');
+    console.log("GitHub clicked!");
     e.preventDefault();
     e.stopPropagation();
-    const dropup = document.getElementById('github-dropup');
+    const dropup = document.getElementById("github-dropup");
     if (dropup) {
-      dropup.classList.toggle('hidden');
-      console.log('GitHub dropup toggled');
+      dropup.classList.toggle("hidden");
+      console.log("GitHub dropup toggled");
     }
   }
   
   // Close dropup when clicking outside
-  document.addEventListener('click', (e) => {
-    const dropup = document.getElementById('github-dropup');
-    const trigger = document.getElementById('github-trigger');
+  document.addEventListener("click", (e) => {
+    const dropup = document.getElementById("github-dropup");
+    const trigger = document.getElementById("github-trigger");
     if (dropup && e.target instanceof Node && !dropup.contains(e.target) && !trigger?.contains(e.target)) {
-      dropup.classList.add('hidden');
+      dropup.classList.add("hidden");
     }
   });
   
   // Click handling is now managed by the global handler in SpotifyNowPlaying.astro
   
   // Load GitHub streak data when the component is visible
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener("DOMContentLoaded", () => {
     loadGitHubStreak();
     attachGitHubClickHandler();
   });
@@ -343,7 +339,7 @@
   setInterval(loadGitHubStreak, 7200000);
   
   // Refresh when page becomes visible
-  document.addEventListener('visibilitychange', () => {
+  document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       loadGitHubStreak();
     }

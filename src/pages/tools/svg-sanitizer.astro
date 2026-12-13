@@ -89,6 +89,7 @@ const tool = getTool("svg-sanitizer")!;
         const name = attr.name.toLowerCase();
         if (name.startsWith("on")) return true;
         if (URL_ATTRS.has(name)) {
+          // eslint-disable-next-line no-control-regex
           const value = attr.value.replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
           // Keep in-document links (#id) and embedded raster images only.
           if (value.startsWith("#")) return false;

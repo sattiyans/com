@@ -85,7 +85,7 @@ const tool = getTool("storage-inspector")!;
           let val = trimmed.slice(eq + 1).trim();
           try {
             val = decodeURIComponent(val);
-          } catch (_) {}
+          } catch { /* not JSON: keep the raw text */ }
           map[key] = val;
         });
         return map;
@@ -134,7 +134,7 @@ const tool = getTool("storage-inspector")!;
                 if (typeof v === "string") {
                   try {
                     v = JSON.parse(v);
-                  } catch (_) {}
+                  } catch { /* not JSON: keep the raw text */ }
                 }
                 normalized[k] = v;
               });
@@ -188,7 +188,7 @@ const tool = getTool("storage-inspector")!;
         input.placeholder =
           mode === "cookie"
             ? "session=abc; theme=dark; token=eyJ..."
-            : '{"token":"...","user":{"id":1}}';
+            : "{\"token\":\"...\",\"user\":{\"id\":1}}";
         parse();
       }
 

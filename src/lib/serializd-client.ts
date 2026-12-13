@@ -1,10 +1,10 @@
-import { spawn } from 'child_process';
-import type { WatchedItem } from '@types';
+import { spawn } from "child_process";
+import type { WatchedItem } from "@types";
 
 export async function getSerializdData(email: string, password: string): Promise<WatchedItem[]> {
   return new Promise((resolve, reject) => {
-    const pythonProcess = spawn('python3', [
-      'scripts/serializd_client.py',
+    const pythonProcess = spawn("python3", [
+      "scripts/serializd_client.py",
       email,
       password
     ], {
@@ -15,18 +15,18 @@ export async function getSerializdData(email: string, password: string): Promise
       }
     });
 
-    let stdout = '';
-    let stderr = '';
+    let stdout = "";
+    let stderr = "";
 
-    pythonProcess.stdout.on('data', (data) => {
+    pythonProcess.stdout.on("data", (data) => {
       stdout += data.toString();
     });
 
-    pythonProcess.stderr.on('data', (data) => {
+    pythonProcess.stderr.on("data", (data) => {
       stderr += data.toString();
     });
 
-    pythonProcess.on('close', (code) => {
+    pythonProcess.on("close", (code) => {
       if (code === 0) {
         try {
           const items = JSON.parse(stdout);
@@ -39,7 +39,7 @@ export async function getSerializdData(email: string, password: string): Promise
       }
     });
 
-    pythonProcess.on('error', (error) => {
+    pythonProcess.on("error", (error) => {
       reject(new Error(`Failed to start Python process: ${error.message}`));
     });
   });
@@ -103,8 +103,8 @@ export function getMockSerializdData(): WatchedItem[] {
     id: `serializd-${Date.now()}-${index}`,
     title: item.title,
     year: 2023,
-    type: 'series' as const,
-    platform: 'serializd' as const,
+    type: "series" as const,
+    platform: "serializd" as const,
     watchedDate: item.watchedDate,
     url: item.url,
     season: item.season,

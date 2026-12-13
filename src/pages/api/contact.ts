@@ -1,6 +1,6 @@
-import type { APIRoute } from 'astro';
-import { Resend } from 'resend';
-import { clientIp, escapeHtml, isSameOrigin, rateLimit } from '@lib/rate-limit';
+import type { APIRoute } from "astro";
+import { Resend } from "resend";
+import { clientIp, escapeHtml, isSameOrigin, rateLimit } from "@lib/rate-limit";
 
 // Ensure this route is never prerendered
 export const prerender = false;
@@ -9,7 +9,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIMITS = { name: 100, email: 200, subject: 150, message: 5000 };
 const RATE_LIMIT = 5; // messages per IP
 const RATE_WINDOW_MS = 60 * 60 * 1000; // per hour
-const JSON_HEADERS = { 'Content-Type': 'application/json' };
+const JSON_HEADERS = { "Content-Type": "application/json" };
 
 function jsonResponse(payload: Record<string, unknown>, status: number) {
   return new Response(JSON.stringify(payload), {
@@ -21,51 +21,51 @@ function jsonResponse(payload: Record<string, unknown>, status: number) {
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
     if (!isSameOrigin(request)) {
-      return jsonResponse({ success: false, error: 'Forbidden' }, 403);
+      return jsonResponse({ success: false, error: "Forbidden" }, 403);
     }
 
     const ip = clientIp(request, clientAddress);
     if (!rateLimit(`contact:${ip}`, RATE_LIMIT, RATE_WINDOW_MS)) {
       return jsonResponse({
         success: false,
-        error: 'Too many messages. Please try again later.'
+        error: "Too many messages. Please try again later."
       }, 429);
     }
 
-    const contentType = `${request.headers.get('content-type') || ''}`.toLowerCase();
+    const contentType = `${request.headers.get("content-type") || ""}`.toLowerCase();
 
-    let name = '';
-    let email = '';
-    let subject = '';
-    let message = '';
+    let name = "";
+    let email = "";
+    let subject = "";
+    let message = "";
 
     if (
-      contentType.includes('multipart/form-data') ||
-      contentType.includes('application/x-www-form-urlencoded')
+      contentType.includes("multipart/form-data") ||
+      contentType.includes("application/x-www-form-urlencoded")
     ) {
       const formData = await request.formData();
-      name = `${formData.get('name') || ''}`.trim();
-      email = `${formData.get('email') || ''}`.trim();
-      subject = `${formData.get('subject') || ''}`.trim();
-      message = `${formData.get('message') || ''}`.trim();
-    } else if (contentType.includes('application/json')) {
+      name = `${formData.get("name") || ""}`.trim();
+      email = `${formData.get("email") || ""}`.trim();
+      subject = `${formData.get("subject") || ""}`.trim();
+      message = `${formData.get("message") || ""}`.trim();
+    } else if (contentType.includes("application/json")) {
       let body: Record<string, unknown> = {};
       try {
         body = await request.json();
       } catch {
         return jsonResponse({
           success: false,
-          error: 'Invalid JSON payload'
+          error: "Invalid JSON payload"
         }, 400);
       }
-      name = `${body.name || ''}`.trim();
-      email = `${body.email || ''}`.trim();
-      subject = `${body.subject || ''}`.trim();
-      message = `${body.message || ''}`.trim();
+      name = `${body.name || ""}`.trim();
+      email = `${body.email || ""}`.trim();
+      subject = `${body.subject || ""}`.trim();
+      message = `${body.message || ""}`.trim();
     } else {
       return jsonResponse({
         success: false,
-        error: 'Unsupported content type. Use multipart/form-data or application/json'
+        error: "Unsupported content type. Use multipart/form-data or application/json"
       }, 415);
     }
 
@@ -73,7 +73,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if (!name || !email || !message) {
       return jsonResponse({
         success: false,
-        error: 'Missing required fields'
+        error: "Missing required fields"
       }, 400);
     }
 
@@ -85,42 +85,42 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     ) {
       return jsonResponse({
         success: false,
-        error: 'One of the fields is too long'
+        error: "One of the fields is too long"
       }, 400);
     }
 
     if (!EMAIL_REGEX.test(email)) {
       return jsonResponse({
         success: false,
-        error: 'Invalid email address'
+        error: "Invalid email address"
       }, 400);
     }
 
     const apiKey = import.meta.env.RESEND_API_KEY;
     if (!apiKey) {
-      console.error('RESEND_API_KEY is not configured');
+      console.error("RESEND_API_KEY is not configured");
       return jsonResponse({
         success: false,
-        error: 'Email service is not configured'
+        error: "Email service is not configured"
       }, 500);
     }
 
     const resend = new Resend(apiKey);
-    const toEnv = `${import.meta.env.CONTACT_TO_EMAILS || import.meta.env.CONTACT_TO_EMAIL || 'hey@sattiyans.com'}`;
+    const toEnv = `${import.meta.env.CONTACT_TO_EMAILS || import.meta.env.CONTACT_TO_EMAIL || "hey@sattiyans.com"}`;
     const to = toEnv
-      .split(',')
+      .split(",")
       .map((addr) => addr.trim())
       .filter(Boolean);
-    const from = `${import.meta.env.CONTACT_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>'}`;
+    const from = `${import.meta.env.CONTACT_FROM_EMAIL || "Portfolio Contact <onboarding@resend.dev>"}`;
 
-    const oneLine = (v: string) => v.replace(/[\r\n]+/g, ' ');
+    const oneLine = (v: string) => v.replace(/[\r\n]+/g, " ");
     const emailSubject = subject ? `[${oneLine(subject)}] Contact from ${oneLine(name)}` : `Contact from ${oneLine(name)}`;
     const emailBodyText = `
 New contact form submission:
 
 Name: ${name}
 Email: ${email}
-Subject: ${subject || 'No subject specified'}
+Subject: ${subject || "No subject specified"}
 
 Message:
 ${message}
@@ -132,8 +132,8 @@ Sent from sattiyans.com contact form
     const safe = {
       name: escapeHtml(name),
       email: escapeHtml(email),
-      subject: escapeHtml(subject || 'No subject specified'),
-      message: escapeHtml(message).replace(/\n/g, '<br/>')
+      subject: escapeHtml(subject || "No subject specified"),
+      message: escapeHtml(message).replace(/\n/g, "<br/>")
     };
     const emailBodyHtml = `
       <h2>New contact form submission</h2>
@@ -156,25 +156,25 @@ Sent from sattiyans.com contact form
     });
 
     if (error) {
-      console.error('Resend error:', error);
+      console.error("Resend error:", error);
       return jsonResponse({
         success: false,
-        error: 'Failed to send message'
+        error: "Failed to send message"
       }, 502);
     }
 
     return jsonResponse({
       success: true,
-      message: 'Message sent successfully!',
+      message: "Message sent successfully!",
       id: data?.id
     }, 200);
 
   } catch (error) {
-    console.error('Contact form error:', error);
+    console.error("Contact form error:", error);
 
     return jsonResponse({
       success: false,
-      error: 'Internal server error'
+      error: "Internal server error"
     }, 500);
   }
 };

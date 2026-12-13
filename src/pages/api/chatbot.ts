@@ -1,7 +1,7 @@
-import type { APIRoute } from 'astro';
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import { clientIp, isSameOrigin, rateLimit } from '@lib/rate-limit';
+import type { APIRoute } from "astro";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { clientIp, isSameOrigin, rateLimit } from "@lib/rate-limit";
 
 // Ensure this route is never prerendered
 export const prerender = false;
@@ -12,7 +12,7 @@ const MAX_HISTORY_CHARS = 2000;
 const RATE_LIMIT = 20; // requests per IP
 const RATE_WINDOW_MS = 10 * 60 * 1000; // per 10 minutes
 
-type ChatTurn = { role: 'user' | 'assistant'; content: string };
+type ChatTurn = { role: "user" | "assistant"; content: string };
 
 // Only user/assistant turns from the client, trimmed, so callers can't inject
 // system prompts or send huge payloads on our OpenAI key.
@@ -20,47 +20,47 @@ function sanitizeHistory(raw: unknown): ChatTurn[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter((m): m is { role: string; content: string } =>
-      !!m && typeof m === 'object' &&
-      (m.role === 'user' || m.role === 'assistant') &&
-      typeof m.content === 'string')
+      !!m && typeof m === "object" &&
+      (m.role === "user" || m.role === "assistant") &&
+      typeof m.content === "string")
     .slice(-MAX_HISTORY_ITEMS)
-    .map((m) => ({ role: m.role as ChatTurn['role'], content: m.content.slice(0, MAX_HISTORY_CHARS) }));
+    .map((m) => ({ role: m.role as ChatTurn["role"], content: m.content.slice(0, MAX_HISTORY_CHARS) }));
 }
 
 function jsonError(error: string, status: number, extra: Record<string, string> = {}) {
   return new Response(JSON.stringify({ error }), {
     status,
-    headers: { 'Content-Type': 'application/json', ...extra },
+    headers: { "Content-Type": "application/json", ...extra },
   });
 }
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
     if (!isSameOrigin(request)) {
-      return jsonError('Forbidden', 403);
+      return jsonError("Forbidden", 403);
     }
 
     const ip = clientIp(request, clientAddress);
     if (!rateLimit(`chatbot:${ip}`, RATE_LIMIT, RATE_WINDOW_MS)) {
-      return jsonError('Too many messages. Please try again in a few minutes.', 429, { 'Retry-After': '600' });
+      return jsonError("Too many messages. Please try again in a few minutes.", 429, { "Retry-After": "600" });
     }
 
     let body;
     try {
       body = await request.json();
     } catch {
-      return jsonError('Invalid JSON in request body', 400);
+      return jsonError("Invalid JSON in request body", 400);
     }
 
-    if (!body || typeof body !== 'object') {
-      return jsonError('Invalid request body format', 400);
+    if (!body || typeof body !== "object") {
+      return jsonError("Invalid request body format", 400);
     }
 
     const { message, stream = false } = body;
     const conversationHistory = sanitizeHistory(body.conversationHistory);
 
-    if (!message || typeof message !== 'string') {
-      return jsonError('Message is required', 400);
+    if (!message || typeof message !== "string") {
+      return jsonError("Message is required", 400);
     }
     if (message.length > MAX_MESSAGE_CHARS) {
       return jsonError(`Message is too long (max ${MAX_MESSAGE_CHARS} characters)`, 400);
@@ -70,25 +70,23 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // Try file system first (for local dev and some serverless environments)
     const cwd = process.cwd();
     const possiblePaths = [
-      join(cwd, 'public', 'knowledge-base.json'),
-      join(cwd, 'dist', 'public', 'knowledge-base.json'),
-      join(cwd, '.vercel', 'output', 'static', 'knowledge-base.json'),
-      join('/var/task', 'public', 'knowledge-base.json'),
-      join('/var/task', 'dist', 'public', 'knowledge-base.json'),
-      join('/var/task', 'knowledge-base.json'),
+      join(cwd, "public", "knowledge-base.json"),
+      join(cwd, "dist", "public", "knowledge-base.json"),
+      join(cwd, ".vercel", "output", "static", "knowledge-base.json"),
+      join("/var/task", "public", "knowledge-base.json"),
+      join("/var/task", "dist", "public", "knowledge-base.json"),
+      join("/var/task", "knowledge-base.json"),
     ];
     
     let knowledgeBase;
-    let knowledgeBasePath = null;
     const triedPaths = [];
     
     // First, try file system paths
     for (const path of possiblePaths) {
       triedPaths.push(path);
       try {
-        const kbContent = readFileSync(path, 'utf-8');
+        const kbContent = readFileSync(path, "utf-8");
         knowledgeBase = JSON.parse(kbContent);
-        knowledgeBasePath = path;
         break;
       } catch (e: any) {
         // Try next path
@@ -98,13 +96,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     
     // If file system fails, try fetching from public URL (for Vercel serverless)
     if (!knowledgeBase) {
-      const siteUrl = import.meta.env.SITE || 'https://sattiyans.com';
+      const siteUrl = import.meta.env.SITE || "https://sattiyans.com";
       const publicUrl = `${siteUrl}/knowledge-base.json`;
       try {
         const response = await fetch(publicUrl);
         if (response.ok) {
           knowledgeBase = await response.json();
-          knowledgeBasePath = publicUrl;
         } else {
           console.error(`Failed to fetch from ${publicUrl}: ${response.status} ${response.statusText}`);
         }
@@ -114,13 +111,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
     
     if (!knowledgeBase) {
-      console.error('❌ Knowledge base not found. Tried file paths:', triedPaths);
-      console.error('Current working directory:', cwd);
+      console.error("❌ Knowledge base not found. Tried file paths:", triedPaths);
+      console.error("Current working directory:", cwd);
       return new Response(JSON.stringify({ 
-        error: 'Knowledge base not found. Please ensure the build process generates knowledge-base.json'
+        error: "Knowledge base not found. Please ensure the build process generates knowledge-base.json"
       }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { "Content-Type": "application/json" }
       });
     }
 
@@ -128,10 +125,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const apiKey = import.meta.env.OPENAI_SECRET_KEY;
     if (!apiKey) {
       return new Response(JSON.stringify({ 
-        error: 'OpenAI API key not configured' 
+        error: "OpenAI API key not configured" 
       }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { "Content-Type": "application/json" }
       });
     }
 
@@ -139,16 +136,16 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const context = buildContext(knowledgeBase);
 
     // Detect if user wants to contact or inquire about services
-    const contactKeywords = ['contact', 'get in touch', 'reach out', 'email', 'message', 'connect', 'reach', 'talk'];
+    const contactKeywords = ["contact", "get in touch", "reach out", "email", "message", "connect", "reach", "talk"];
     // Keep service intent strict so portfolio questions like "What projects has Sattiyan worked on?"
     // don't get misclassified as hiring/service inquiries.
-    const serviceKeywords = ['hire', 'hiring', 'services', 'work together', 'collaborate', 'freelance', 'contract', 'available', 'rate', 'pricing', 'cost', 'quotation', 'quote'];
+    const serviceKeywords = ["hire", "hiring", "services", "work together", "collaborate", "freelance", "contract", "available", "rate", "pricing", "cost", "quotation", "quote"];
     
     const messageLower = message.toLowerCase();
     const wantsContact = contactKeywords.some(keyword => messageLower.includes(keyword));
-    const portfolioQueryHints = ['projects', 'project', 'worked on', 'built', 'portfolio', 'experience', 'skills'];
+    const portfolioQueryHints = ["projects", "project", "worked on", "built", "portfolio", "experience", "skills"];
     const looksLikePortfolioQuestion = portfolioQueryHints.some(keyword => messageLower.includes(keyword));
-    const directServicePhrases = ['my project', 'our project', 'need a developer', 'looking for developer', 'looking to hire'];
+    const directServicePhrases = ["my project", "our project", "need a developer", "looking for developer", "looking to hire"];
     const wantsService = (
       serviceKeywords.some(keyword => messageLower.includes(keyword)) ||
       directServicePhrases.some(keyword => messageLower.includes(keyword))
@@ -156,7 +153,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const wantsProjectsShowcase =
       !wantsContact &&
       !wantsService &&
-      (messageLower.includes('projects') || messageLower.includes('latest project') || messageLower.includes('recent project'));
+      (messageLower.includes("projects") || messageLower.includes("latest project") || messageLower.includes("recent project"));
 
     if (wantsProjectsShowcase && Array.isArray(knowledgeBase.projects) && knowledgeBase.projects.length > 0) {
       const latestProjects = [...knowledgeBase.projects]
@@ -176,15 +173,15 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         }));
 
       return new Response(JSON.stringify({
-        action: 'projects',
-        actionType: 'projects_showcase',
+        action: "projects",
+        actionType: "projects_showcase",
         message: `Here are Sattiyan's latest ${latestProjects.length} projects:`,
         projects: latestProjects
       }), {
         status: 200,
         headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          "Content-Type": "application/json",
+          "Cache-Control": "no-cache, no-store, must-revalidate",
         }
       });
     }
@@ -192,7 +189,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     // Build conversation messages
     const messages = [
       {
-        role: 'system',
+        role: "system",
         content: `You are Luna, a helpful AI assistant for Sattiyan Selvarajah's portfolio website. Your role is to answer questions about Sattiyan, his projects, work experience, skills, blog posts, recently watched films, and website content based ONLY on the provided knowledge base.
 
 IMPORTANT RULES:
@@ -215,7 +212,7 @@ ${context}`
       },
       ...conversationHistory,
       {
-        role: 'user',
+        role: "user",
         content: message
       }
     ];
@@ -223,14 +220,14 @@ ${context}`
     // Stream normal Q&A responses for smoother UX on ask page.
     // Keep JSON responses for contact/service flows so existing action handling still works.
     if (stream && !wantsContact && !wantsService) {
-      const streamResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
+      const streamResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-          model: 'gpt-4o-mini',
+          model: "gpt-4o-mini",
           messages: messages,
           temperature: 0.7,
           max_tokens: 500,
@@ -246,14 +243,14 @@ ${context}`
             errorData = JSON.parse(errorText) as { error?: { message?: string } };
           }
         } catch (e) {
-          console.error('Error parsing OpenAI stream error response:', e);
+          console.error("Error parsing OpenAI stream error response:", e);
         }
-        console.error('OpenAI stream error:', errorData.error?.message, 'Status:', streamResponse.status);
+        console.error("OpenAI stream error:", errorData.error?.message, "Status:", streamResponse.status);
         return new Response(JSON.stringify({
-          error: 'Failed to stream response from AI'
+          error: "Failed to stream response from AI"
         }), {
           status: 500,
-          headers: { 'Content-Type': 'application/json' }
+          headers: { "Content-Type": "application/json" }
         });
       }
 
@@ -269,22 +266,22 @@ ${context}`
               return;
             }
 
-            let buffer = '';
+            let buffer = "";
 
             while (true) {
               const { done, value } = await reader.read();
               if (done) break;
 
               buffer += decoder.decode(value, { stream: true });
-              const lines = buffer.split('\n');
-              buffer = lines.pop() || '';
+              const lines = buffer.split("\n");
+              buffer = lines.pop() || "";
 
               for (const line of lines) {
                 const trimmed = line.trim();
-                if (!trimmed.startsWith('data:')) continue;
+                if (!trimmed.startsWith("data:")) continue;
 
                 const payload = trimmed.slice(5).trim();
-                if (!payload || payload === '[DONE]') continue;
+                if (!payload || payload === "[DONE]") continue;
 
                 try {
                   const parsed = JSON.parse(payload);
@@ -306,22 +303,22 @@ ${context}`
       return new Response(textStream, {
         status: 200,
         headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-          'X-Accel-Buffering': 'no'
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          "X-Accel-Buffering": "no"
         }
       });
     }
 
     // Non-streaming path (used for contact/service flows and fallback clients)
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini', // Using gpt-4o-mini for cost efficiency, can be changed to gpt-4 if needed
+        model: "gpt-4o-mini", // Using gpt-4o-mini for cost efficiency, can be changed to gpt-4 if needed
         messages: messages,
         temperature: 0.7,
         max_tokens: 500
@@ -336,34 +333,34 @@ ${context}`
           errorData = JSON.parse(errorText) as { error?: { message?: string } };
         }
       } catch (e) {
-        console.error('Error parsing OpenAI error response:', e);
+        console.error("Error parsing OpenAI error response:", e);
       }
-      console.error('OpenAI API error:', errorData, 'Status:', response.status);
+      console.error("OpenAI API error:", errorData, "Status:", response.status);
       return new Response(JSON.stringify({ 
-        error: 'Failed to get response from AI'
+        error: "Failed to get response from AI"
       }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { "Content-Type": "application/json" }
       });
     }
 
     let data;
     try {
       const responseText = await response.text();
-      if (!responseText || responseText.trim() === '') {
-        throw new Error('Empty response from OpenAI');
+      if (!responseText || responseText.trim() === "") {
+        throw new Error("Empty response from OpenAI");
       }
       data = JSON.parse(responseText);
     } catch (parseError) {
-      console.error('Error parsing OpenAI response:', parseError);
+      console.error("Error parsing OpenAI response:", parseError);
       return new Response(JSON.stringify({ 
-        error: 'Failed to parse AI response'
+        error: "Failed to parse AI response"
       }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { "Content-Type": "application/json" }
       });
     }
-    let aiMessage = data.choices[0]?.message?.content || 'Sorry, I could not generate a response.';
+    const aiMessage = data.choices[0]?.message?.content || "Sorry, I could not generate a response.";
     
     // Add special flags for contact/service inquiries
     const responseData: any = {
@@ -372,36 +369,36 @@ ${context}`
     };
     
     if (wantsContact) {
-      responseData.action = 'contact';
-      responseData.actionType = 'contact_form';
+      responseData.action = "contact";
+      responseData.actionType = "contact_form";
     } else if (wantsService) {
-      responseData.action = 'service';
-      responseData.actionType = 'service_inquiry';
-      responseData.whatsapp = '+60143072966';
+      responseData.action = "service";
+      responseData.actionType = "service_inquiry";
+      responseData.whatsapp = "+60143072966";
     }
 
     return new Response(JSON.stringify(responseData), {
       status: 200,
       headers: { 
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
       }
     });
 
   } catch (error) {
-    console.error('Chatbot API error:', error);
+    console.error("Chatbot API error:", error);
     return new Response(JSON.stringify({ 
-      error: 'Internal server error'
+      error: "Internal server error"
     }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { "Content-Type": "application/json" }
     });
   }
 };
 
 // Build context string from knowledge base
 function buildContext(kb: any): string {
-  let context = '';
+  let context = "";
 
   // About section
   context += `ABOUT SATTIYAN:\n`;
@@ -422,12 +419,12 @@ function buildContext(kb: any): string {
       if (project.client) context += `   Client: ${project.client}\n`;
       if (project.projectOwner) context += `   Project Owner: ${project.projectOwner}\n`;
       if (project.techStack && project.techStack.length > 0) {
-        context += `   Tech Stack: ${project.techStack.join(', ')}\n`;
+        context += `   Tech Stack: ${project.techStack.join(", ")}\n`;
       }
       if (project.projectURL) context += `   URL: ${project.projectURL}\n`;
       if (project.content) {
         const contentPreview = project.content.substring(0, 500);
-        context += `   Details: ${contentPreview}${project.content.length > 500 ? '...' : ''}\n`;
+        context += `   Details: ${contentPreview}${project.content.length > 500 ? "..." : ""}\n`;
       }
       context += `   Page: ${project.url}\n\n`;
     });
@@ -441,7 +438,7 @@ function buildContext(kb: any): string {
       context += `   Period: ${work.dateStart} to ${work.dateEnd}\n`;
       if (work.content) {
         const contentPreview = work.content.substring(0, 300);
-        context += `   Details: ${contentPreview}${work.content.length > 300 ? '...' : ''}\n`;
+        context += `   Details: ${contentPreview}${work.content.length > 300 ? "..." : ""}\n`;
       }
       context += `   Page: ${work.url}\n\n`;
     });
@@ -455,7 +452,7 @@ function buildContext(kb: any): string {
       context += `   Description: ${post.description}\n`;
       if (post.content) {
         const contentPreview = post.content.substring(0, 300);
-        context += `   Content: ${contentPreview}${post.content.length > 300 ? '...' : ''}\n`;
+        context += `   Content: ${contentPreview}${post.content.length > 300 ? "..." : ""}\n`;
       }
       context += `   Page: ${post.url}\n\n`;
     });
@@ -475,25 +472,25 @@ function buildContext(kb: any): string {
   // Skills
   if (kb.skills && kb.skills.length > 0) {
     context += `SKILLS & TECHNOLOGIES:\n`;
-    context += `${kb.skills.join(', ')}\n\n`;
+    context += `${kb.skills.join(", ")}\n\n`;
   }
 
   // Uses
   if (kb.uses) {
     context += `SETUP & TOOLS USED:\n`;
     if (kb.uses.hardware && kb.uses.hardware.length > 0) {
-      context += `Hardware: ${kb.uses.hardware.map((u: any) => `${u.name} (${u.description})`).join(', ')}\n`;
+      context += `Hardware: ${kb.uses.hardware.map((u: any) => `${u.name} (${u.description})`).join(", ")}\n`;
     }
     if (kb.uses.software && kb.uses.software.length > 0) {
-      context += `Software: ${kb.uses.software.map((u: any) => `${u.name} (${u.description})`).join(', ')}\n`;
+      context += `Software: ${kb.uses.software.map((u: any) => `${u.name} (${u.description})`).join(", ")}\n`;
     }
     if (kb.uses.development && kb.uses.development.length > 0) {
-      context += `Development Stack: ${kb.uses.development.map((u: any) => `${u.name} (${u.description})`).join(', ')}\n`;
+      context += `Development Stack: ${kb.uses.development.map((u: any) => `${u.name} (${u.description})`).join(", ")}\n`;
     }
     if (kb.uses.services && kb.uses.services.length > 0) {
-      context += `Services: ${kb.uses.services.map((u: any) => `${u.name} (${u.description})`).join(', ')}\n`;
+      context += `Services: ${kb.uses.services.map((u: any) => `${u.name} (${u.description})`).join(", ")}\n`;
     }
-    context += '\n';
+    context += "\n";
   }
 
   // Watched (Recently Watched Films)
@@ -510,7 +507,7 @@ function buildContext(kb: any): string {
           context += ` - Rating: ${film.rating}/5`;
         }
         const watchedDate = new Date(film.watchedDate);
-        context += ` - Watched: ${watchedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        context += ` - Watched: ${watchedDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
         context += `\n`;
       });
     }
@@ -521,9 +518,9 @@ function buildContext(kb: any): string {
 }
 
 function normalizeProjectImage(image: string | null): string {
-  if (!image) return '/og-image.png';
-  if (image.startsWith('http://') || image.startsWith('https://')) return image;
-  if (image.startsWith('/')) return image;
+  if (!image) return "/og-image.png";
+  if (image.startsWith("http://") || image.startsWith("https://")) return image;
+  if (image.startsWith("/")) return image;
   return `/projects/${image}`;
 }
 

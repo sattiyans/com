@@ -17,6 +17,10 @@ module.exports = {
     semi: ["error", "always"],
     quotes: ["error", "double", { "allowTemplateLiterals": true }],
     "@typescript-eslint/triple-slash-reference": "off",
+    "@typescript-eslint/no-explicit-any": "warn",
+    "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", caughtErrors: "none" }],
+    "no-constant-condition": ["error", { checkLoops: false }],
+    "no-inner-declarations": "off",
   },
   overrides: [
     {

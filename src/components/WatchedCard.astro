@@ -4,8 +4,8 @@ export interface Props {
     id: string;
     title: string;
     year: number;
-    type: 'film' | 'series';
-    platform: 'letterboxd' | 'serializd';
+    type: "film" | "series";
+    platform: "letterboxd" | "serializd";
     watchedDate: Date;
     rating?: number;
     posterUrl?: string;
@@ -18,24 +18,24 @@ export interface Props {
 const { item } = Astro.props;
 
 const formatDate = (date: Date) => {
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric'
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric"
   }).format(date);
 };
 
 const formatRating = (rating: number) => {
-  if (rating === 0.5) return '½';
-  if (rating === 1) return '★';
-  if (rating === 1.5) return '★½';
-  if (rating === 2) return '★★';
-  if (rating === 2.5) return '★★½';
-  if (rating === 3) return '★★★';
-  if (rating === 3.5) return '★★★½';
-  if (rating === 4) return '★★★★';
-  if (rating === 4.5) return '★★★★½';
-  if (rating === 5) return '★★★★★';
-  return '';
+  if (rating === 0.5) return "½";
+  if (rating === 1) return "★";
+  if (rating === 1.5) return "★½";
+  if (rating === 2) return "★★";
+  if (rating === 2.5) return "★★½";
+  if (rating === 3) return "★★★";
+  if (rating === 3.5) return "★★★½";
+  if (rating === 4) return "★★★★";
+  if (rating === 4.5) return "★★★★½";
+  if (rating === 5) return "★★★★★";
+  return "";
 };
 ---
 

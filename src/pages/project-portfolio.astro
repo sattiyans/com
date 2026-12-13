@@ -18,12 +18,6 @@ function getProjectImage(project: (typeof projects)[number]): string {
   return "/og-image.png";
 }
 
-function getProjectImages(project: (typeof projects)[number]): string[] {
-  const images = (project.data.screenshots || []).map((image) => normalizeProjectImagePath(image));
-  if (images.length > 0) return images;
-  return [getProjectImage(project)];
-}
-
 function getProjectResults(project: (typeof projects)[number]): string[] {
   const raw = project.data.results;
   if (Array.isArray(raw)) return raw;
@@ -728,7 +722,7 @@ const linkedinUrl = SOCIALS.find((social) => social.NAME === "LinkedIn")?.HREF;
               </div>
             </article>
           </section>
-        )})}
+        );})}
 
         <section class="slide-shell">
           <article class="slide contact-slide">

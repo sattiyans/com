@@ -49,9 +49,9 @@ export function extractHeadings(content: string): Array<{ depth: number; slug: s
     const text = match[2].trim();
     const slug = text
       .toLowerCase()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
+      .replace(/[^\w\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
       .trim();
     
     headings.push({ depth, slug, text });

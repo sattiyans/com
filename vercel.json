@@ -46,23 +46,6 @@
       ]
     },
     {
-      "source": "/api/letterboxd-stats",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate, max-age=0, private"
-        },
-        {
-          "key": "Pragma",
-          "value": "no-cache"
-        },
-        {
-          "key": "Expires",
-          "value": "Thu, 01 Jan 1970 00:00:00 GMT"
-        }
-      ]
-    },
-    {
       "source": "/api/serializd",
       "headers": [
         {
