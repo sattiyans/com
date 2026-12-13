@@ -344,15 +344,15 @@ const slides = [
     }
   }
 
-  function initSlider(dialog) {
+  function initSlider(dialog: HTMLDialogElement) {
     const noop = { start() {}, stop() {} };
-    const slides = Array.from(dialog.querySelectorAll("[data-flm-slide]"));
+    const slides = Array.from(dialog.querySelectorAll<HTMLElement>("[data-flm-slide]"));
     const dotsWrap = dialog.querySelector("[data-flm-dots]");
     if (slides.length < 2) return noop;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let index = 0;
-    let timer;
+    let timer: number | undefined;
 
     if (dotsWrap) {
       dotsWrap.innerHTML = "";
@@ -366,9 +366,9 @@ const slides = [
       });
     }
 
-    const dots = () => Array.from(dialog.querySelectorAll(".flm-dot"));
+    const dots = () => Array.from(dialog.querySelectorAll<HTMLElement>(".flm-dot"));
 
-    function go(next, manual = false) {
+    function go(next: number, manual = false) {
       const currentDots = dots();
       slides[index]?.classList.remove("is-active");
       slides[index]?.setAttribute("aria-hidden", "true");
@@ -400,7 +400,7 @@ const slides = [
   }
 
   function init() {
-    const dialog = document.getElementById("freelance-lead-modal");
+    const dialog = document.getElementById("freelance-lead-modal") as HTMLDialogElement | null;
     if (!dialog || !shouldShow()) return;
 
     const panel = dialog.querySelector(".flm-panel");
@@ -428,11 +428,11 @@ const slides = [
     });
 
     dialog.addEventListener("click", (e) => {
-      if (panel && !panel.contains(e.target)) close();
+      if (panel && !panel.contains(e.target as Node)) close();
     });
 
     let opened = false;
-    let timer;
+    let timer: number | undefined;
     const open = () => {
       if (opened) return;
       opened = true;
