@@ -71,7 +71,32 @@ const tool = getTool("svg-sanitizer")!;
         "desc",
         "sodipodi:namedview",
         "foreignobject",
+        // Anything that can run code or load other documents.
+        "script",
+        "iframe",
+        "embed",
+        "object",
+        "handler",
+        "listener",
+        "set",
+        "animate",
+        "animatemotion",
+        "animatetransform",
       ]);
+      const URL_ATTRS = new Set(["href", "xlink:href", "src", "action", "formaction"]);
+
+      function isUnsafeAttr(attr) {
+        const name = attr.name.toLowerCase();
+        if (name.startsWith("on")) return true;
+        if (URL_ATTRS.has(name)) {
+          const value = attr.value.replace(/[\s\u0000-\u001f]+/g, "").toLowerCase();
+          // Keep in-document links (#id) and embedded raster images only.
+          if (value.startsWith("#")) return false;
+          if (/^data:image\/(png|jpe?g|gif|webp);/.test(value)) return false;
+          return true;
+        }
+        return false;
+      }
       const DROP_ATTR_PREFIXES = ["inkscape:", "sodipodi:", "xmlns:inkscape", "xmlns:sodipodi", "xmlns:sketch"];
       const DROP_ATTRS = new Set([
         "id",
@@ -99,7 +124,7 @@ const tool = getTool("svg-sanitizer")!;
           return;
         }
         [...node.attributes].forEach((attr) => {
-          if (shouldDropAttr(attr.name)) node.removeAttribute(attr.name);
+          if (shouldDropAttr(attr.name) || isUnsafeAttr(attr)) node.removeAttribute(attr.name);
         });
         [...node.childNodes].forEach(cleanNode);
       }
@@ -127,7 +152,13 @@ const tool = getTool("svg-sanitizer")!;
               .trim();
           }
           output.value = out;
-          preview.innerHTML = out;
+          // Show the result as an image so nothing in it can run on this page.
+          preview.innerHTML = "";
+          const img = document.createElement("img");
+          img.alt = "Preview of the cleaned SVG";
+          img.className = "max-w-full max-h-[320px]";
+          img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(out);
+          preview.appendChild(img);
           const before = raw.length;
           const after = out.length;
           const pct = before ? Math.round((1 - after / before) * 100) : 0;

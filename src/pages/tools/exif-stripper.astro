@@ -188,12 +188,14 @@ const tool = getTool("exif-stripper")!;
         items.forEach((item) => {
           const li = document.createElement("li");
           li.className = "flex justify-between gap-4 py-2.5";
-          li.innerHTML =
-            '<span class="text-black/50 dark:text-white/50 shrink-0">' +
-            item.key +
-            '</span><span class="text-black dark:text-white text-right break-all">' +
-            item.value +
-            "</span>";
+          // Values come from the uploaded file, so set them as text, never as HTML.
+          const keyEl = document.createElement("span");
+          keyEl.className = "text-black/50 dark:text-white/50 shrink-0";
+          keyEl.textContent = item.key;
+          const valueEl = document.createElement("span");
+          valueEl.className = "text-black dark:text-white text-right break-all";
+          valueEl.textContent = item.value;
+          li.append(keyEl, valueEl);
           metaList.appendChild(li);
         });
       }
