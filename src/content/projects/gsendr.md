@@ -24,10 +24,10 @@ featuredImage: "gsendr.png"
 screenshots: ["gsendr1.png", "gsendr2.png", "gsendr3.png", "gsendr4.png"]
 problem: "Organizations needed to run email and WhatsApp campaigns across teams with stronger control over domains, templates, recipient handling, deliverability, and reply handling, but most tools treated channels as bolt-ons and left WhatsApp replies disconnected from the campaign that started them."
 solution: "I built a full-stack multi-tenant platform that unifies Official WhatsApp Cloud API campaigns, personalised bulk email (including per-recipient PDF attachments), recipient pipelines, and a shared WhatsApp Inbox that carries campaign context in one operational system. Teams send on email, WhatsApp, or both from the same audience, prove delivery, and answer replies without losing track of what prompted them. Now ~10 organizations with daily volume on the order of 10K+ WhatsApp and 10K+ emails."
-metrics: ["~10 orgs live", "250K+ WhatsApp sent", "10K+ WhatsApp / day", "10K+ emails / day"]
+metrics: ["~10 orgs live", "3M+ WhatsApp sent", "500K+ emails sent", "10K+ campaigns"]
 results:
   - "Running Official WhatsApp Cloud API + email campaigns across ~10 organizations in production."
-  - "250K+ WhatsApp messages sent through the Official Cloud API to date, at a sustained daily pace of 10K+ WhatsApp and 10K+ emails."
+  - "More than 3 million WhatsApp messages (Official Cloud API) and 500K+ emails sent across 10K+ campaigns to date, at a sustained daily pace of 10K+ WhatsApp and 10K+ emails."
   - "Unified WhatsApp + email on one audience with Meta-approved templates and a shared Inbox that auto-tags conversations with campaign context."
   - "Personalised bulk email with per-recipient HTML-to-PDF attachments, verified-domain sending, and open/click analytics."
   - "Multi-tenant campaign ops with recipient validation, delivery reporting, and no artificial daily send-cap bottlenecks."
@@ -103,7 +103,7 @@ A partner API exposes webhook delivery (bulk and realtime, with retry scheduling
 
 In production across ~**10 organizations**:
 
-- **250K+ WhatsApp messages** sent through the Official Cloud API to date, at a sustained daily pace of **10K+ WhatsApp** and **10K+ emails**
+- **More than 3 million WhatsApp messages** (Official Cloud API) and **500K+ emails** sent across **10K+ campaigns** to date, at a sustained daily pace of **10K+ WhatsApp** and **10K+ emails**
 - Unified WhatsApp + email on one audience with a shared Inbox that auto-tags campaign context
 - Personalised attachments and verified-domain sending with engagement analytics
 - Multi-tenant ops without artificial daily send-cap bottlenecks
