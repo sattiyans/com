@@ -1,6 +1,7 @@
 ---
 import BioLayout from "@layouts/BioLayout.astro";
 import { SITE, SOCIALS } from "@consts";
+import SinemaStubs from "@components/SinemaStubs.astro";
 
 export const prerender = false;
 
@@ -186,53 +187,10 @@ const socials = [
         ))}
       </div>
 
-      <!-- Recently watched -->
-      <section class="bio-film animate" style="--i: 3" aria-label="Recently watched">
-        <div class="bio-section-label">
-          <span>Recently watched</span>
-          <span class="bio-film-reel" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </span>
-        </div>
-        <div id="latest-film-loading" class="latest-film-loading">
-          <svg class="w-4 h-4 animate-spin text-gray-500 dark:text-gray-400" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-          </svg>
-          <span class="text-xs text-gray-500 dark:text-gray-400">Loading latest film...</span>
-        </div>
-
-        <div id="latest-film-content" class="latest-film-content hidden">
-          <div class="latest-film-top">
-            <a
-              id="latest-film-poster-link"
-              href={letterboxd}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="latest-film-poster"
-            >
-              <img id="latest-film-poster" src="" alt="Latest watched film poster" loading="lazy" />
-            </a>
-            <div class="latest-film-meta-wrap">
-              <div class="latest-film-title-row">
-                <div id="latest-film-title" class="latest-film-title">-</div>
-                <div id="latest-film-meta" class="latest-film-year">-</div>
-              </div>
-              <div id="latest-film-rating" class="latest-film-rating">-</div>
-            </div>
-          </div>
-          <div id="latest-film-review-text" class="latest-film-review line-clamp-2">-</div>
-          <button
-            id="latest-film-expand-btn"
-            type="button"
-            class="latest-film-expand-btn hidden"
-            aria-label="Expand review"
-          >
-            <svg class="latest-film-expand-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-        </div>
+      <!-- At the cinema (sin.e.ma) -->
+      <section class="bio-cinema animate" style="--i: 3" aria-label="At the cinema">
+        <div class="bio-section-label"><span>At the cinema</span><span>sin.e.ma</span></div>
+        <SinemaStubs layout="card" title="" />
       </section>
 
       <!-- Lifestyle (secondary) -->
@@ -286,73 +244,9 @@ const socials = [
 </BioLayout>
 
 <script is:inline>
-  let latestFilmReviewExpanded = false;
-
   async function loadStats() {
     try {
       const letterboxdStatsEl = document.getElementById("letterboxd-stats");
-      const latestFilmTitleEl = document.getElementById("latest-film-title");
-      const latestFilmMetaEl = document.getElementById("latest-film-meta");
-      const latestFilmRatingEl = document.getElementById("latest-film-rating");
-      const latestFilmReviewTextEl = document.getElementById("latest-film-review-text");
-      const latestFilmExpandBtnEl = document.getElementById("latest-film-expand-btn");
-      const latestFilmPosterEl = document.getElementById("latest-film-poster");
-      const latestFilmPosterLinkEl = document.getElementById("latest-film-poster-link");
-      const latestFilmLoadingEl = document.getElementById("latest-film-loading");
-      const latestFilmContentEl = document.getElementById("latest-film-content");
-
-      const letterboxdRecentResponse = await fetch("/api/letterboxd");
-      if (letterboxdRecentResponse.ok) {
-        const letterboxdRecentData = await letterboxdRecentResponse.json();
-        const items = Array.isArray(letterboxdRecentData?.items)
-          ? letterboxdRecentData.items
-          : Array.isArray(letterboxdRecentData)
-            ? letterboxdRecentData
-            : [];
-
-        if (items.length > 0) {
-          const latestFilm = items
-            .map((item) => ({
-              ...item,
-              watchedDate: item?.watchedDate ? new Date(item.watchedDate) : new Date(0),
-            }))
-            .sort((a, b) => b.watchedDate.getTime() - a.watchedDate.getTime())[0];
-
-          if (latestFilm?.title && latestFilmTitleEl && latestFilmMetaEl && latestFilmRatingEl) {
-            latestFilmTitleEl.textContent = latestFilm.title;
-            const watchedOn = formatWatchedDate(latestFilm.watchedDate);
-            const yearText = latestFilm.year ? `${latestFilm.year}` : "";
-            latestFilmMetaEl.textContent =
-              yearText && watchedOn ? `${yearText} · ${watchedOn}` : watchedOn ? watchedOn : yearText;
-            latestFilmRatingEl.textContent = latestFilm.rating
-              ? `${formatRating(latestFilm.rating)}`
-              : "Not rated";
-            if (latestFilmReviewTextEl) {
-              const reviewText = latestFilm.reviewText?.trim() || "No written review text.";
-              latestFilmReviewTextEl.textContent = reviewText;
-              updateLatestFilmExpandState(reviewText);
-            } else if (latestFilmExpandBtnEl instanceof HTMLButtonElement) {
-              latestFilmExpandBtnEl.classList.add("hidden");
-            }
-
-            if (latestFilm?.posterUrl && latestFilmPosterEl instanceof HTMLImageElement) {
-              latestFilmPosterEl.src = latestFilm.posterUrl;
-              latestFilmPosterEl.alt = `Poster for ${latestFilm.title}`;
-            }
-
-            if (latestFilm?.url && latestFilmPosterLinkEl instanceof HTMLAnchorElement) {
-              latestFilmPosterLinkEl.href = latestFilm.url;
-            }
-
-            if (latestFilmLoadingEl) latestFilmLoadingEl.classList.add("hidden");
-            if (latestFilmContentEl) {
-              latestFilmContentEl.classList.remove("hidden");
-              latestFilmContentEl.classList.add("flex");
-            }
-          }
-        }
-      }
-
       const letterboxdCountResponse = await fetch("/api/letterboxd-stats");
       if (letterboxdCountResponse.ok && letterboxdStatsEl) {
         const letterboxdCountData = await letterboxdCountResponse.json();
@@ -366,24 +260,6 @@ const socials = [
       console.error("Error loading Letterboxd stats:", error);
       const letterboxdStatsEl = document.getElementById("letterboxd-stats");
       if (letterboxdStatsEl) letterboxdStatsEl.textContent = "Film reviews & ratings";
-
-      const latestFilmTitleEl = document.getElementById("latest-film-title");
-      const latestFilmMetaEl = document.getElementById("latest-film-meta");
-      const latestFilmRatingEl = document.getElementById("latest-film-rating");
-      const latestFilmReviewTextEl = document.getElementById("latest-film-review-text");
-      const latestFilmExpandBtnEl = document.getElementById("latest-film-expand-btn");
-      const latestFilmLoadingEl = document.getElementById("latest-film-loading");
-      const latestFilmContentEl = document.getElementById("latest-film-content");
-      if (latestFilmTitleEl) latestFilmTitleEl.textContent = "Latest film unavailable";
-      if (latestFilmMetaEl) latestFilmMetaEl.textContent = "";
-      if (latestFilmRatingEl) latestFilmRatingEl.textContent = "-";
-      if (latestFilmReviewTextEl) latestFilmReviewTextEl.textContent = "Could not load review text.";
-      if (latestFilmExpandBtnEl instanceof HTMLButtonElement) latestFilmExpandBtnEl.classList.add("hidden");
-      if (latestFilmLoadingEl) latestFilmLoadingEl.classList.add("hidden");
-      if (latestFilmContentEl) {
-        latestFilmContentEl.classList.remove("hidden");
-        latestFilmContentEl.classList.add("flex");
-      }
     }
 
     try {
@@ -431,64 +307,9 @@ const socials = [
     }
   }
 
-  function formatRating(rating) {
-    if (typeof rating !== "number") return "";
-    const normalized = Math.max(0, Math.min(5, rating));
-    const fullStars = Math.floor(normalized);
-    const hasHalfStar = normalized % 1 >= 0.5;
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-    return `${"★".repeat(fullStars)}${hasHalfStar ? "½" : ""}${"☆".repeat(Math.max(0, emptyStars))}`;
-  }
-
-  function formatWatchedDate(dateValue) {
-    const date = new Date(dateValue);
-    if (Number.isNaN(date.getTime())) return "";
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(date);
-  }
-
-  function setLatestFilmExpanded(expanded) {
-    latestFilmReviewExpanded = expanded;
-    const reviewTextEl = document.getElementById("latest-film-review-text");
-    const expandBtnEl = document.getElementById("latest-film-expand-btn");
-    if (!reviewTextEl || !(expandBtnEl instanceof HTMLButtonElement)) return;
-
-    if (expanded) {
-      reviewTextEl.classList.remove("line-clamp-2");
-      expandBtnEl.classList.add("is-expanded");
-      expandBtnEl.setAttribute("aria-label", "Collapse review");
-    } else {
-      reviewTextEl.classList.add("line-clamp-2");
-      expandBtnEl.classList.remove("is-expanded");
-      expandBtnEl.setAttribute("aria-label", "Expand review");
-    }
-  }
-
-  function updateLatestFilmExpandState(reviewText) {
-    const expandBtnEl = document.getElementById("latest-film-expand-btn");
-    if (!(expandBtnEl instanceof HTMLButtonElement)) return;
-
-    if (reviewText.length > 160) {
-      expandBtnEl.classList.remove("hidden");
-      setLatestFilmExpanded(false);
-    } else {
-      expandBtnEl.classList.add("hidden");
-      setLatestFilmExpanded(false);
-    }
-  }
-
   document.addEventListener("DOMContentLoaded", () => {
     loadStats();
 
-    const expandBtnEl = document.getElementById("latest-film-expand-btn");
-    if (expandBtnEl instanceof HTMLButtonElement) {
-      expandBtnEl.addEventListener("click", () => {
-        setLatestFilmExpanded(!latestFilmReviewExpanded);
-      });
-    }
 
     document.querySelectorAll(".animate").forEach((el) => {
       const i = Number(el.style.getPropertyValue("--i") || 0);
@@ -1456,219 +1277,6 @@ const socials = [
     color: #71717a;
   }
 
-  .bio-film-reel {
-    display: inline-flex;
-    gap: 0.2rem;
-  }
-
-  .bio-film-reel span {
-    width: 0.28rem;
-    height: 0.7rem;
-    border-radius: 9999px;
-    background: currentColor;
-    opacity: 0.45;
-    animation: bio-reel 1.1s ease-in-out infinite;
-  }
-
-  .bio-film-reel span:nth-child(2) {
-    animation-delay: 0.15s;
-  }
-  .bio-film-reel span:nth-child(3) {
-    animation-delay: 0.3s;
-  }
-
-  @keyframes bio-reel {
-    0%,
-    100% {
-      transform: scaleY(0.55);
-      opacity: 0.3;
-    }
-    50% {
-      transform: scaleY(1);
-      opacity: 0.8;
-    }
-  }
-
-  .bio-film {
-    padding: 0.75rem 0.85rem;
-    border-radius: 0.9rem;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    background: rgba(255, 255, 255, 0.45);
-    backdrop-filter: blur(8px);
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  :global(.dark) .bio-film {
-    border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.025);
-  }
-
-  .bio-film:hover {
-    border-color: rgba(0, 0, 0, 0.2);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
-  }
-
-  :global(.dark) .bio-film:hover {
-    border-color: rgba(255, 255, 255, 0.24);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-  }
-
-  .latest-film-loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem 0;
-  }
-
-  .latest-film-loading.hidden {
-    display: none !important;
-  }
-
-  .latest-film-content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.625rem;
-  }
-
-  .latest-film-content.hidden {
-    display: none !important;
-  }
-
-  .latest-film-top {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-  }
-
-  .latest-film-poster {
-    width: 3.25rem;
-    height: 4.75rem;
-    flex-shrink: 0;
-    border-radius: 0.375rem;
-    overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    background: rgba(0, 0, 0, 0.04);
-    transition: transform 0.3s ease;
-  }
-
-  .latest-film-poster:hover {
-    transform: scale(1.04);
-  }
-
-  :global(.dark) .latest-film-poster {
-    border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.05);
-  }
-
-  .latest-film-poster img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .latest-film-meta-wrap {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .latest-film-title-row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  .latest-film-title {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #000;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  :global(.dark) .latest-film-title {
-    color: #fff;
-  }
-
-  .latest-film-year {
-    font-size: 0.6875rem;
-    color: #9ca3af;
-    white-space: nowrap;
-  }
-
-  .latest-film-rating {
-    margin-top: 0.25rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.02em;
-    color: #6b7280;
-  }
-
-  :global(.dark) .latest-film-rating {
-    color: #a1a1aa;
-  }
-
-  .latest-film-review {
-    font-size: 0.75rem;
-    line-height: 1.45;
-    color: #6b7280;
-    white-space: pre-line;
-  }
-
-  :global(.dark) .latest-film-review {
-    color: #a1a1aa;
-  }
-
-  .latest-film-expand-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #9ca3af;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0.25rem;
-    transition: color 0.2s ease;
-  }
-
-  .latest-film-expand-btn:hover {
-    color: #000;
-  }
-
-  :global(.dark) .latest-film-expand-btn:hover {
-    color: #fff;
-  }
-
-  .latest-film-expand-btn.hidden {
-    display: none !important;
-  }
-
-  .latest-film-expand-icon {
-    transition: transform 220ms ease;
-    animation: bio-chevron-bob 1.4s ease-in-out infinite;
-  }
-
-  .latest-film-expand-btn.is-expanded .latest-film-expand-icon {
-    transform: rotate(180deg);
-    animation: none;
-  }
-
-  @keyframes bio-chevron-bob {
-    0%,
-    100% {
-      transform: translateY(0);
-      opacity: 0.85;
-    }
-    50% {
-      transform: translateY(2px);
-      opacity: 1;
-    }
-  }
-
   .bio-life-list {
     display: flex;
     flex-direction: column;
@@ -1905,11 +1513,9 @@ const socials = [
     .bio-avatar-ring,
     .bio-avatar-glow,
     .bio-name-shimmer,
-    .bio-film-reel span,
     .bio-life-film i,
     .bio-life-eq i,
-    .bio-life-tv i,
-    .latest-film-expand-icon {
+    .bio-life-tv i {
       animation: none !important;
     }
 

@@ -1,0 +1,25 @@
+---
+/**
+ * My cinema stubs from sin.e.ma (sinema.my/@sattiyans), drawn by sin.e.ma's own widget script.
+ * It follows the site's dark class, and tapping a stub opens its ticket in a sheet.
+ */
+interface Props {
+  layout?: "rail" | "card";
+  limit?: number;
+  /** Heading inside the widget; pass "" to hide it and use the page's own label. */
+  title?: string;
+  class?: string;
+}
+
+const { layout = "rail", limit, title, class: className } = Astro.props;
+---
+
+<div
+  class:list={["not-prose", className]}
+  data-sinema="sattiyans"
+  data-layout={layout}
+  data-limit={limit}
+  data-title={title}
+>
+</div>
+<script is:inline async src="https://sinema.my/widget.js"></script>
