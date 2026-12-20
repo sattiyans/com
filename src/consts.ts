@@ -97,6 +97,7 @@ export const SOCIALS: Socials = [
   { NAME: "Threads", HREF: "https://www.threads.net/@sattiyanss" },
   { NAME: "Letterboxd", HREF: "https://letterboxd.com/sattiyans" },
   { NAME: "Serializd", HREF: "https://serializd.com/user/sattiyans" },
+  { NAME: "sin.e.ma", HREF: "https://www.sinema.my/@sattiyans" },
   { NAME: "Instagram", HREF: "https://instagram.com/sattiyanss" },
   {
     NAME: "Facebook",
