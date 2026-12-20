@@ -8,7 +8,7 @@ import AvailabilityStatus from "@components/AvailabilityStatus.astro";
 import HeroVisual from "@components/HeroVisual.astro";
 import WorkExperienceCard from "@components/WorkExperienceCard.astro";
 import FeaturedProjectsShowcase from "@components/FeaturedProjectsShowcase.astro";
-import RecentlyWatched from "@components/RecentlyWatched.astro";
+import SinemaStubs from "@components/SinemaStubs.astro";
 import TechMarquee from "@components/TechMarquee.astro";
 import ContactCTA from "@components/ContactCTA.astro";
 import WhatIDo from "@components/WhatIDo.astro";
@@ -193,7 +193,13 @@ const projects = (await getCollection("projects"))
         <RecommendationsSection limit={3} />
       </section>
 
-      <RecentlyWatched />
+      <section class="animate space-y-4" aria-label="Films I watched at the cinema">
+        <p class="text-sm text-gray-500 dark:text-gray-400 m-0">
+          When I'm not shipping software, I'm at the cinema. Every film I catch on the big screen goes on
+          <a href="https://sinema.my/@sattiyans" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-black dark:hover:text-white">sin.e.ma</a>.
+        </p>
+        <SinemaStubs layout="rail" limit={8} />
+      </section>
     </div>
   </Container>
 
