@@ -1,6 +1,7 @@
 ---
 /**
- * My cinema stubs from sin.e.ma (sinema.my/@sattiyans), drawn by sin.e.ma's own widget script.
+ * My cinema stubs from sin.e.ma (www.sinema.my/@sattiyans), drawn by sin.e.ma's own widget script.
+ * Loaded from www.sinema.my: sinema.my redirects there, and a redirect would block the widget's data request.
  * It follows the site's dark class, and tapping a stub opens its ticket in a sheet.
  */
 interface Props {
@@ -22,4 +23,4 @@ const { layout = "rail", limit, title, class: className } = Astro.props;
   data-title={title}
 >
 </div>
-<script is:inline async src="https://sinema.my/widget.js"></script>
+<script is:inline async src="https://www.sinema.my/widget.js"></script>
