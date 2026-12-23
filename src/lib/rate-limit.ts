@@ -1,7 +1,5 @@
 // Small in-memory rate limiter for API routes.
-// Serverless instances are reused between requests, so this stops bursts from one
-// client, but each instance keeps its own counts. For a hard global limit, move the
-// counter to a shared store (Vercel KV / Upstash).
+// The site runs as one server process, so the counts cover everyone. They reset when it restarts.
 
 type Bucket = { count: number; resetAt: number };
 

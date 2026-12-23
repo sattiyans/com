@@ -4,7 +4,6 @@ import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import BackToTop from "@components/BackToTop.astro";
 import ChatbotContact from "@components/ChatbotContact.astro";
-import Analytics from "@vercel/analytics/astro";
 import { SITE } from "@consts";
 
 type Props = {
@@ -33,6 +32,5 @@ const pageTitle = title.includes(SITE.NAME) ? title : `${title} | ${SITE.NAME}`;
     <Footer />
     <BackToTop />
     {!hideChatbot && <ChatbotContact />}
-    <Analytics />
   </body>
 </html>

@@ -1,7 +1,7 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import tailwind from "@astrojs/tailwind";
-import vercel from "@astrojs/vercel/serverless";
+import node from "@astrojs/node";
 
 export default defineConfig({
   site: "https://sattiyans.com",
@@ -11,9 +11,14 @@ export default defineConfig({
     "/project-portfolio": "/portfolio",
     "/sitemap-index.xml": "/sitemap.xml",
     "/sitemap-0.xml": "/sitemap.xml",
+    "/watched": "/",
+    "/tools/base64": "/tools",
+    "/tools/color-converter": "/tools",
+    "/tools/password-generator": "/tools",
+    "/tools/letterboxd-analytics": "/tools",
   },
   output: "hybrid", // Enable server-side rendering for API routes
-  adapter: vercel(),
+  adapter: node({ mode: "standalone" }),
   integrations: [
     mdx(),
     // global.css already has @tailwind directives — avoid a second base stylesheet

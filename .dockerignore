@@ -1,0 +1,10 @@
+.git
+.github
+.claude
+.vscode
+.astro
+.env*
+.vercel
+dist
+node_modules
+Dockerfile
