@@ -11,9 +11,9 @@ const projects = (await getCollection("projects"))
 
 const featuredSlugs = ["gboost", "gsendr"];
 const featured = featuredSlugs
-  .map((slug) => projects.find((p) => p.slug === slug))
+  .map((slug) => projects.find((p) => p.id === slug))
   .filter(Boolean) as typeof projects;
-const rest = projects.filter((p) => !featuredSlugs.includes(p.slug));
+const rest = projects.filter((p) => !featuredSlugs.includes(p.id));
 ---
 
 <PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION} keywords={PROJECTS.KEYWORDS}>

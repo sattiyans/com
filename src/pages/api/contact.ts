@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env } from "@lib/places/env";
 import { Resend } from "resend";
 import { clientIp, escapeHtml, isSameOrigin, rateLimit } from "@lib/rate-limit";
 
@@ -96,7 +97,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       }, 400);
     }
 
-    const apiKey = import.meta.env.RESEND_API_KEY;
+    const apiKey = env("RESEND_API_KEY");
     if (!apiKey) {
       console.error("RESEND_API_KEY is not configured");
       return jsonResponse({
@@ -106,12 +107,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
 
     const resend = new Resend(apiKey);
-    const toEnv = `${import.meta.env.CONTACT_TO_EMAILS || import.meta.env.CONTACT_TO_EMAIL || "hey@sattiyans.com"}`;
+    const toEnv = `${env("CONTACT_TO_EMAILS") || env("CONTACT_TO_EMAIL") || "hey@sattiyans.com"}`;
     const to = toEnv
       .split(",")
       .map((addr) => addr.trim())
       .filter(Boolean);
-    const from = `${import.meta.env.CONTACT_FROM_EMAIL || "Portfolio Contact <onboarding@resend.dev>"}`;
+    const from = `${env("CONTACT_FROM_EMAIL") || "Portfolio Contact <onboarding@resend.dev>"}`;
 
     const oneLine = (v: string) => v.replace(/[\r\n]+/g, " ");
     const emailSubject = subject ? `[${oneLine(subject)}] Contact from ${oneLine(name)}` : `Contact from ${oneLine(name)}`;

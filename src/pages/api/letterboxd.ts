@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env } from "@lib/places/env";
 import type { WatchedItem } from "@types";
 import {
   cleanLetterboxdTitle,
@@ -172,7 +173,7 @@ async function parseLetterboxdRSS(xmlText: string): Promise<WatchedItem[]> {
 async function getPosterUrl(title: string, year: number): Promise<string | undefined> {
   try {
     // TMDB API search. The key must come from the environment, never from the repo.
-    const tmdbApiKey = import.meta.env.TMDB_API_KEY || process.env.TMDB_API_KEY;
+    const tmdbApiKey = env("TMDB_API_KEY");
     if (!tmdbApiKey) return undefined;
 
     const searchUrl = `https://api.themoviedb.org/3/search/movie?api_key=${tmdbApiKey}&query=${encodeURIComponent(title)}&year=${year}`;

@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import { type CollectionEntry, getCollection, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
@@ -14,17 +14,17 @@ export async function getStaticPaths() {
     .filter((post) => !post.data.draft)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return posts.map((post) => ({
-    params: { slug: post.slug },
+    params: { slug: post.id },
     props: post,
   }));
 }
 type Props = CollectionEntry<"blog">;
 
 const post = Astro.props;
-const { Content } = await post.render();
+const { Content } = await render(post);
 
 const relatedProject = post.data.project
-  ? (await getCollection("projects")).find((p) => !p.data.draft && p.slug === post.data.project)
+  ? (await getCollection("projects")).find((p) => !p.data.draft && p.id === post.data.project)
   : undefined;
 
 const relatedTool = post.data.tool ? getTool(post.data.tool) : undefined;
@@ -68,12 +68,12 @@ const articleLd = {
     name: "Sattiyan Selvarajah",
     url: "https://sattiyans.com",
   },
-  mainEntityOfPage: `https://sattiyans.com/blog/${post.slug}`,
+  mainEntityOfPage: `https://sattiyans.com/blog/${post.id}`,
   ...(aboutEntities.length > 0 ? { about: aboutEntities } : {}),
 };
 ---
 
-<PageLayout title={post.data.title} description={post.data.description} keywords={postKeywords} image={`/og/blog/${post.slug}.png`}>
+<PageLayout title={post.data.title} description={post.data.description} keywords={postKeywords} image={`/og/blog/${post.id}.png`}>
   <SerifFonts slot="head" />
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(articleLd)} />
   <meta slot="head" property="og:type" content="article" />
@@ -102,7 +102,7 @@ const articleLd = {
                     <span class="flex flex-wrap gap-x-2 gap-y-1">
                       {relatedProject && (
                         <Link
-                          href={`/projects/${relatedProject.slug}`}
+                          href={`/projects/${relatedProject.id}`}
                           underline={false}
                           class="hover:text-black dark:hover:text-white transition-colors"
                         >
@@ -144,7 +144,7 @@ const articleLd = {
                   Related case study
                 </p>
                 <Link
-                  href={`/projects/${relatedProject.slug}`}
+                  href={`/projects/${relatedProject.id}`}
                   underline={false}
                   class="block space-y-2 no-underline group"
                 >

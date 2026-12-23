@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env } from "@lib/places/env";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { clientIp, isSameOrigin, rateLimit } from "@lib/rate-limit";
@@ -122,7 +123,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
 
     // Get OpenAI API key
-    const apiKey = import.meta.env.OPENAI_SECRET_KEY;
+    const apiKey = env("OPENAI_SECRET_KEY");
     if (!apiKey) {
       return new Response(JSON.stringify({ 
         error: "OpenAI API key not configured" 

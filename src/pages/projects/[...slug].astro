@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import { type CollectionEntry, getCollection, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
@@ -15,14 +15,14 @@ export async function getStaticPaths() {
     .filter((post) => !post.data.draft)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   return projects.map((project) => ({
-    params: { slug: project.slug },
+    params: { slug: project.id },
     props: project,
   }));
 }
 type Props = CollectionEntry<"projects">;
 
 const project = Astro.props;
-const { Content } = await project.render();
+const { Content } = await render(project);
 
 const projectURL = project.data.projectURL || project.data.demoURL;
 
@@ -94,7 +94,7 @@ function getBulletsFromBlock(block: string | null, max = 5): string[] {
 }
 
 const isProtected = !!project.data.password;
-const projectSlug = project.slug;
+const projectSlug = project.id;
 const correctPassword = project.data.password || "";
 const projectImage = project.data.featuredImage
   ? normalizeProjectImagePath(project.data.featuredImage)
@@ -138,7 +138,7 @@ const keyFeatures = (() => {
 })();
 
 const relatedPosts = (await getCollection("blog"))
-  .filter((post) => !post.data.draft && post.data.project === project.slug)
+  .filter((post) => !post.data.draft && post.data.project === project.id)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
@@ -292,9 +292,9 @@ const relatedPosts = (await getCollection("blog"))
         </header>
 
         <!-- Metrics -->
-        {project.slug === "gsendr" && <GSendrStats />}
+        {project.id === "gsendr" && <GSendrStats />}
         {
-          project.slug !== "gsendr" && project.data.metrics && project.data.metrics.length > 0 && (
+          project.id !== "gsendr" && project.data.metrics && project.data.metrics.length > 0 && (
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {project.data.metrics.map((metric) => (
                 <div class="rounded-2xl border border-black/15 dark:border-white/15 px-4 py-3">
@@ -306,10 +306,10 @@ const relatedPosts = (await getCollection("blog"))
         }
 
         <!-- Screenshots -->
-        {project.slug === "gsendr" && <GSendrFlowDiagram />}
+        {project.id === "gsendr" && <GSendrFlowDiagram />}
         {
-          project.slug !== "gsendr" && project.data.screenshots && project.data.screenshots.length > 0 && (
-            <div class="screenshot-slider flex flex-col md:flex-row gap-4" data-slider-id={`slider-${project.slug}`}>
+          project.id !== "gsendr" && project.data.screenshots && project.data.screenshots.length > 0 && (
+            <div class="screenshot-slider flex flex-col md:flex-row gap-4" data-slider-id={`slider-${project.id}`}>
               {project.data.screenshots.length > 1 && (
                 <div class="flex md:flex-col gap-2 overflow-x-auto md:overflow-x-visible md:overflow-y-auto pb-2 md:pb-0 order-2 md:order-1">
                   {project.data.screenshots.map((screenshot, index) => (
@@ -434,7 +434,7 @@ const relatedPosts = (await getCollection("blog"))
                 {relatedPosts.map((post) => (
                   <li>
                     <a
-                      href={`/blog/${post.slug}`}
+                      href={`/blog/${post.id}`}
                       class="group flex flex-col gap-1.5 py-5 no-underline hover:opacity-80 transition-opacity"
                     >
                       <span class="text-sm font-semibold text-black dark:text-white">{post.data.title}</span>
@@ -531,7 +531,7 @@ const relatedPosts = (await getCollection("blog"))
       is:inline
       set:html={`
     (function() {
-      const sliderId = 'slider-${project.slug}';
+      const sliderId = 'slider-${project.id}';
       const totalImages = ${project.data.screenshots.length};
       const slider = document.querySelector(\`[data-slider-id="\${sliderId}"]\`);
       if (!slider) return;

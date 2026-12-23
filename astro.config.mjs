@@ -1,6 +1,5 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
-import tailwind from "@astrojs/tailwind";
 import node from "@astrojs/node";
 
 export default defineConfig({
@@ -17,13 +16,10 @@ export default defineConfig({
     "/tools/password-generator": "/tools",
     "/tools/letterboxd-analytics": "/tools",
   },
-  output: "hybrid", // Enable server-side rendering for API routes
+  // Pages are built ahead of time, except those with `prerender = false`.
   adapter: node({ mode: "standalone" }),
-  integrations: [
-    mdx(),
-    // global.css already has @tailwind directives — avoid a second base stylesheet
-    // (was causing ask.css + bio.css to both load on every page)
-    tailwind({ applyBaseStyles: false }),
-  ],
+  // Behind Caddy: trust the address it passes on, for this domain only.
+  security: { allowedDomains: [{ protocol: "https", hostname: "sattiyans.com" }] },
+  integrations: [mdx()],
 });
 

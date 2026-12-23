@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# sattiyans.com as it runs on our server. Built by server/deploy.sh in the sinema repository.
+# sattiyans.com as it runs on our server. Built by deploy.sh in sattiyans/server.
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

@@ -35,7 +35,7 @@ export const GET: APIRoute = async () => {
 
   const blogPosts = (await getCollection("blog")).filter((p) => !p.data.draft);
   const blogUrls: Entry[] = blogPosts.map((post) => ({
-    loc: `${SITE}/blog/${post.slug}`,
+    loc: `${SITE}/blog/${post.id}`,
     changefreq: "monthly",
     priority: "0.7",
     lastmod: post.data.date.toISOString(),
@@ -43,7 +43,7 @@ export const GET: APIRoute = async () => {
 
   const projects = (await getCollection("projects")).filter((p) => !p.data.draft);
   const projectUrls: Entry[] = projects.map((project) => ({
-    loc: `${SITE}/projects/${project.slug}`,
+    loc: `${SITE}/projects/${project.id}`,
     changefreq: "monthly",
     priority: "0.75",
     lastmod: project.data.date.toISOString(),

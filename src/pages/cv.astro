@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import { CV, SITE, SOCIALS } from "@consts";
 
 const workCollection = (await getCollection("work"))
@@ -8,7 +8,7 @@ const workCollection = (await getCollection("work"))
 
 const work = await Promise.all(
   workCollection.map(async (entry) => {
-    const { Content } = await entry.render();
+    const { Content } = await render(entry);
     return { ...entry, Content };
   })
 );

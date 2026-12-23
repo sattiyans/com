@@ -5,7 +5,7 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
 import inter400 from "@fontsource/inter/files/inter-latin-400-normal.woff2";
 import inter600 from "@fontsource/inter/files/inter-latin-600-normal.woff2";
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 
 import { SITE, SOCIALS } from "@consts";
 
@@ -154,7 +154,7 @@ const structuredData = {
 <!-- JSON-LD Structured Data -->
 <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
-<ViewTransitions  />
+<ClientRouter  />
 
 <script>
   import type { TransitionBeforeSwapEvent } from "astro:transitions/client";

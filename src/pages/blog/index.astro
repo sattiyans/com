@@ -58,7 +58,7 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
                   {posts[year].map((post) => (
                     <li>
                       <a
-                        href={`/blog/${post.slug}`}
+                        href={`/blog/${post.id}`}
                         class="group flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8 py-6 no-underline hover:bg-black/[0.02] dark:hover:bg-white/[0.03] -mx-2 px-2 transition-colors"
                       >
                         <time class="shrink-0 text-xs text-black/45 dark:text-white/45 sm:w-28 tabular-nums">
