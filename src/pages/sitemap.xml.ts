@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { TOOLS } from "../data/tools";
+import { getBlogPosts } from "@lib/blog";
 import { listPlaces } from "@lib/places/db";
 
 // Rendered on request so place pages added after a deploy show up.
@@ -33,12 +34,12 @@ export const GET: APIRoute = async () => {
     priority: "0.9",
   }));
 
-  const blogPosts = (await getCollection("blog")).filter((p) => !p.data.draft);
+  const blogPosts = await getBlogPosts();
   const blogUrls: Entry[] = blogPosts.map((post) => ({
     loc: `${SITE}/blog/${post.id}`,
     changefreq: "monthly",
     priority: "0.7",
-    lastmod: post.data.date.toISOString(),
+    lastmod: (post.updated ?? post.date).toISOString(),
   }));
 
   const projects = (await getCollection("projects")).filter((p) => !p.data.draft);

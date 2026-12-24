@@ -1,16 +1,16 @@
 import type { APIRoute } from "astro";
-import { getEntry } from "astro:content";
+import { getBlogPost } from "@lib/blog";
 import { renderPostOg } from "@lib/places/og";
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ params, url }) => {
-  const post = await getEntry("blog", params.slug ?? "");
-  if (!post || post.data.draft) return new Response("Not found", { status: 404 });
+  const post = await getBlogPost(params.slug ?? "");
+  if (!post) return new Response("Not found", { status: 404 });
 
   try {
     const png = await renderPostOg(
-      { title: post.data.title, description: post.data.description, date: post.data.date },
+      { title: post.title, description: post.description, date: post.date },
       url.origin,
     );
     return new Response(png, {

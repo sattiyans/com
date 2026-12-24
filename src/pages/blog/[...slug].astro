@@ -1,40 +1,35 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import Link from "@components/Link.astro";
 import SerifFonts from "@components/SerifFonts.astro";
+import { getBlogPost, renderMarkdown } from "@lib/blog";
 import { readingTime } from "@lib/utils";
 import { getTool } from "@data/tools";
 
 
-export async function getStaticPaths() {
-  const posts = (await getCollection("blog"))
-    .filter((post) => !post.data.draft)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: post,
-  }));
-}
-type Props = CollectionEntry<"blog">;
+// Rendered on request so posts from Varys appear on time.
+export const prerender = false;
 
-const post = Astro.props;
-const { Content } = await render(post);
+const post = await getBlogPost(Astro.params.slug ?? "");
+if (!post) return new Response(null, { status: 404 });
+const { Content } = post.entry ? await render(post.entry) : { Content: null };
+const html = post.entry ? "" : await renderMarkdown(post.body);
 
-const relatedProject = post.data.project
-  ? (await getCollection("projects")).find((p) => !p.data.draft && p.id === post.data.project)
+const relatedProject = post.project
+  ? (await getCollection("projects")).find((p) => !p.data.draft && p.id === post.project)
   : undefined;
 
-const relatedTool = post.data.tool ? getTool(post.data.tool) : undefined;
+const relatedTool = post.tool ? getTool(post.tool) : undefined;
 
 const postKeywords = [
-  post.data.title,
+  post.title,
   "sattiyan selvarajah",
   "saas engineering",
-  post.data.project,
-  post.data.tool,
+  post.project,
+  post.tool,
   relatedProject?.data.title,
   relatedTool?.shortName,
   relatedTool?.primaryKeyword,
@@ -60,9 +55,10 @@ const aboutEntities = [
 const articleLd = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  headline: post.data.title,
-  description: post.data.description,
-  datePublished: post.data.date.toISOString(),
+  headline: post.title,
+  description: post.description,
+  datePublished: post.date.toISOString(),
+  ...(post.updated ? { dateModified: post.updated.toISOString() } : {}),
   author: {
     "@type": "Person",
     name: "Sattiyan Selvarajah",
@@ -73,10 +69,11 @@ const articleLd = {
 };
 ---
 
-<PageLayout title={post.data.title} description={post.data.description} keywords={postKeywords} image={`/og/blog/${post.id}.png`}>
+<PageLayout title={post.title} description={post.description} keywords={postKeywords} image={`/og/blog/${post.id}.png`}>
   <SerifFonts slot="head" />
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(articleLd)} />
   <meta slot="head" property="og:type" content="article" />
+  {post.varysId && <meta slot="head" name="varys-post" content={post.varysId} />}
   <Container>
 
     <div class="space-y-10">
@@ -85,14 +82,14 @@ const articleLd = {
         <span>/</span>
         <a href="/blog" class="hover:text-black dark:hover:text-white transition-colors">Blog</a>
         <span>/</span>
-        <span class="text-black dark:text-white font-medium truncate">{post.data.title}</span>
+        <span class="text-black dark:text-white font-medium truncate">{post.title}</span>
       </nav>
 
       <div class="grid gap-10 lg:grid-cols-[1fr_minmax(240px,300px)] lg:gap-14 items-start">
         <div class="min-w-0 space-y-8">
           <header class="space-y-4">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-black/55 dark:text-white/55">
-              <FormattedDate date={post.data.date} />
+              <FormattedDate date={post.date} />
               <span>&bull;</span>
               <span>{readingTime(post.body)}</span>
               {
@@ -124,15 +121,16 @@ const articleLd = {
               }
             </div>
             <h1 class="text-2xl sm:text-3xl font-semibold text-black dark:text-white leading-tight">
-              {post.data.title}
+              {post.title}
             </h1>
             <p class="text-sm text-black/60 dark:text-white/60 leading-relaxed">
-              {post.data.description}
+              {post.description}
             </p>
           </header>
 
-          <article class="prose prose-sm dark:prose-invert max-w-none prose-headings:mt-10 prose-headings:mb-4 prose-p:my-4">
-            <Content />
+          <article lang={post.language} class="prose prose-sm dark:prose-invert max-w-none prose-headings:mt-10 prose-headings:mb-4 prose-p:my-4">
+            {post.image && <img src={post.image} alt="" class="w-full rounded-lg" />}
+            {Content ? <Content /> : <Fragment set:html={html} />}
           </article>
         </div>
 

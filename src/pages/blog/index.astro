@@ -1,21 +1,22 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
+import { type BlogPost, getBlogPosts } from "@lib/blog";
 import { readingTime } from "@lib/utils";
 import { BLOG } from "@consts";
 
-const data = (await getCollection("blog"))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// Rendered on request so posts from Varys appear on time.
+export const prerender = false;
+
+const data = await getBlogPosts();
 
 type Acc = {
-  [year: string]: CollectionEntry<"blog">[];
+  [year: string]: BlogPost[];
 };
 
 const posts = data.reduce((acc: Acc, post) => {
-  const year = post.data.date.getFullYear().toString();
+  const year = post.date.getFullYear().toString();
   if (!acc[year]) {
     acc[year] = [];
   }
@@ -62,26 +63,26 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
                         class="group flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8 py-6 no-underline hover:bg-black/[0.02] dark:hover:bg-white/[0.03] -mx-2 px-2 transition-colors"
                       >
                         <time class="shrink-0 text-xs text-black/45 dark:text-white/45 sm:w-28 tabular-nums">
-                          <FormattedDate date={post.data.date} />
+                          <FormattedDate date={post.date} />
                         </time>
                         <div class="min-w-0 flex-1 space-y-2">
                           <div class="flex flex-wrap items-center gap-2">
                             <h3 class="text-base font-semibold text-black dark:text-white group-hover:opacity-80 transition-opacity">
-                              {post.data.title}
+                              {post.title}
                             </h3>
-                            {post.data.project && (
+                            {post.project && (
                               <span class="text-[11px] font-medium uppercase tracking-wide text-black/45 dark:text-white/45">
-                                {post.data.project}
+                                {post.project}
                               </span>
                             )}
-                            {post.data.tool && (
+                            {post.tool && (
                               <span class="text-[11px] font-medium uppercase tracking-wide text-black/45 dark:text-white/45">
-                                tool · {post.data.tool}
+                                tool · {post.tool}
                               </span>
                             )}
                           </div>
                           <p class="text-sm text-black/60 dark:text-white/60 leading-relaxed line-clamp-2">
-                            {post.data.description}
+                            {post.description}
                           </p>
                           <p class="text-xs text-black/40 dark:text-white/40">
                             {readingTime(post.body)}
